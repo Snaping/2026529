@@ -1,0 +1,204 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "katex/dist/katex.min.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-bg-primary: #0a192f;
+  --color-bg-secondary: #112240;
+  --color-accent-cyan: #64ffda;
+  --color-accent-green: #00ff88;
+  --color-accent-purple: #9d4edd;
+  --color-accent-orange: #ff6b35;
+  --color-text-primary: #e6f1ff;
+  --color-text-secondary: #a8b2d1;
+  --color-text-muted: #8892b0;
+  
+  font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.6;
+  font-weight: 400;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  
+  scroll-behavior: smooth;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  overflow-x: hidden;
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--color-accent-cyan), var(--color-accent-purple));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--color-accent-green), var(--color-accent-purple));
+}
+
+/* 玻璃拟态效果 */
+@layer components {
+  .glass-card {
+    @apply bg-midnight/60 backdrop-blur-xl border border-white/10 rounded-2xl;
+  }
+  
+  .btn-glass {
+    @apply px-6 py-3 bg-midnight/80 backdrop-blur-md border border-fluid-cyan/30 
+           rounded-lg text-flow-white font-medium transition-all duration-300
+           hover:border-fluid-cyan hover:bg-fluid-cyan/10 hover:shadow-lg 
+           hover:shadow-fluid-cyan/20 active:scale-95;
+  }
+  
+  .btn-primary {
+    @apply px-8 py-3 bg-gradient-to-r from-fluid-cyan to-matrix-green 
+           text-deep-blue font-semibold rounded-lg transition-all duration-300
+           hover:shadow-lg hover:shadow-fluid-cyan/40 hover:scale-105
+           active:scale-95;
+  }
+  
+  .section-title {
+    @apply font-serif-sc text-4xl md:text-5xl font-bold mb-4
+           bg-gradient-to-r from-flow-white via-fluid-cyan to-matrix-green
+           bg-clip-text text-transparent;
+  }
+  
+  .section-subtitle {
+    @apply text-light-slate text-lg mb-12 max-w-2xl;
+  }
+  
+  .gradient-text {
+    @apply bg-gradient-to-r from-fluid-cyan via-matrix-green to-math-purple
+           bg-clip-text text-transparent bg-[length:200%_auto] animate-gradient-shift;
+  }
+}
+
+/* Canvas 动画容器 */
+.canvas-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.canvas-container canvas {
+  display: block;
+  touch-action: none;
+}
+
+/* 发光效果 */
+.glow-cyan {
+  box-shadow: 0 0 20px rgba(100, 255, 218, 0.4),
+              0 0 40px rgba(100, 255, 218, 0.2),
+              0 0 60px rgba(100, 255, 218, 0.1);
+}
+
+.glow-green {
+  box-shadow: 0 0 20px rgba(0, 255, 136, 0.4),
+              0 0 40px rgba(0, 255, 136, 0.2);
+}
+
+.glow-purple {
+  box-shadow: 0 0 20px rgba(157, 78, 221, 0.4),
+              0 0 40px rgba(157, 78, 221, 0.2);
+}
+
+/* 动画延迟类 */
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }
+.delay-600 { animation-delay: 600ms; }
+
+/* 网格背景 */
+.bg-grid {
+  background-image: 
+    linear-gradient(rgba(100, 255, 218, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(100, 255, 218, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+/* 渐变遮罩 */
+.gradient-mask-bottom {
+  background: linear-gradient(180deg, transparent, var(--color-bg-primary));
+}
+
+.gradient-mask-top {
+  background: linear-gradient(0deg, transparent, var(--color-bg-primary));
+}
+
+/* KaTeX 公式样式覆盖 */
+.katex {
+  font-size: 1.1em;
+  color: var(--color-accent-cyan);
+}
+
+.katex .mord {
+  color: var(--color-text-primary);
+}
+
+.katex .mop {
+  color: var(--color-accent-purple);
+}
+
+/* 滑块样式 */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--color-accent-cyan), var(--color-accent-purple));
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-text-primary);
+  cursor: pointer;
+  border: 3px solid var(--color-accent-cyan);
+  box-shadow: 0 0 10px rgba(100, 255, 218, 0.5);
+  transition: all 0.2s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  box-shadow: 0 0 20px rgba(100, 255, 218, 0.8);
+}
+
+/* 减少动效模式 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

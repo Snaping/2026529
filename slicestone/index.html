@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>石器打制技术发展衍化 - 3D动画展示</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-content">
+            <div class="stone-icon">🪨</div>
+            <h2>加载中...</h2>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+    </div>
+
+    <header class="main-header">
+        <div class="header-content">
+            <h1 class="main-title">石器打制技术发展衍化</h1>
+            <p class="subtitle">从石核到石片的剥片过程 · 中国古人类石器技术演变史</p>
+        </div>
+        <nav class="period-nav">
+            <button class="period-btn active" data-period="paleolithic">旧石器时代</button>
+            <button class="period-btn" data-period="middle">旧石器时代中期</button>
+            <button class="period-btn" data-period="late">旧石器时代晚期</button>
+            <button class="period-btn" data-period="neolithic">新石器时代</button>
+        </nav>
+    </header>
+
+    <main class="main-container">
+        <section class="canvas-section">
+            <div class="canvas-wrapper">
+                <canvas id="threeCanvas"></canvas>
+                <div class="canvas-overlay">
+                    <div class="stage-indicator">
+                        <span class="stage-label" id="stageLabel">石核</span>
+                        <div class="stage-progress">
+                            <div class="stage-dot active" data-stage="0"></div>
+                            <div class="stage-line"></div>
+                            <div class="stage-dot" data-stage="1"></div>
+                            <div class="stage-line"></div>
+                            <div class="stage-dot" data-stage="2"></div>
+                            <div class="stage-line"></div>
+                            <div class="stage-dot" data-stage="3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="controls-panel">
+                <div class="control-group">
+                    <button class="control-btn" id="playBtn">
+                        <span class="btn-icon">▶</span>
+                        <span class="btn-text">播放</span>
+                    </button>
+                    <button class="control-btn" id="resetBtn">
+                        <span class="btn-icon">↺</span>
+                        <span class="btn-text">重置</span>
+                    </button>
+                    <button class="control-btn" id="rotateBtn">
+                        <span class="btn-icon">⟳</span>
+                        <span class="btn-text">旋转</span>
+                    </button>
+                </div>
+                <div class="control-group slider-group">
+                    <label class="slider-label">动画速度</label>
+                    <input type="range" id="speedSlider" min="0.5" max="3" step="0.1" value="1" class="speed-slider">
+                    <span class="slider-value" id="speedValue">1.0x</span>
+                </div>
+                <div class="control-group slider-group">
+                    <label class="slider-label">打击力度</label>
+                    <input type="range" id="forceSlider" min="1" max="10" step="1" value="5" class="force-slider">
+                    <span class="slider-value" id="forceValue">5</span>
+                </div>
+            </div>
+        </section>
+
+        <aside class="info-panel">
+            <div class="period-detail" id="periodDetail">
+                <div class="detail-header">
+                    <h2 class="period-title">旧石器时代早期</h2>
+                    <span class="period-date">约250万年前 - 约20万年前</span>
+                </div>
+                <div class="detail-content">
+                    <div class="tech-section">
+                        <h3>打制技术</h3>
+                        <p class="tech-desc" id="techDesc">
+                            旧石器时代早期是人类石器技术的萌芽阶段。这一时期的古人类主要使用简单的石核打片技术，
+                            通过直接锤击法从砾石上剥取石片。代表遗址包括云南元谋人、陕西蓝田人和北京人遗址。
+                        </p>
+                    </div>
+                    <div class="tools-section">
+                        <h3>典型器物</h3>
+                        <div class="tools-grid" id="toolsGrid">
+                            <div class="tool-item">
+                                <div class="tool-icon">🔨</div>
+                                <div class="tool-info">
+                                    <h4>砍砸器</h4>
+                                    <p>用于砍伐树木、砸取骨髓</p>
+                                </div>
+                            </div>
+                            <div class="tool-item">
+                                <div class="tool-icon">🔪</div>
+                                <div class="tool-info">
+                                    <h4>刮削器</h4>
+                                    <p>用于刮削木材、切割兽肉</p>
+                                </div>
+                            </div>
+                            <div class="tool-item">
+                                <div class="tool-icon">⚡</div>
+                                <div class="tool-info">
+                                    <h4>尖状器</h4>
+                                    <p>用于挖掘植物根茎</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sites-section">
+                        <h3>重要遗址</h3>
+                        <div class="sites-list" id="sitesList">
+                            <div class="site-item">
+                                <h4>北京周口店遗址</h4>
+                                <p>距今约70-20万年，出土大量石制品和用火遗迹</p>
+                            </div>
+                            <div class="site-item">
+                                <h4>云南元谋人遗址</h4>
+                                <p>距今约170万年，中国境内最早的古人类遗址之一</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="process-section">
+                        <h3>剥片过程</h3>
+                        <div class="process-steps" id="processSteps">
+                            <div class="process-step active">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>选取石核</h4>
+                                    <p>选择质地坚硬、形状适宜的砾石作为原料</p>
+                                </div>
+                            </div>
+                            <div class="process-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>制备台面</h4>
+                                    <p>在石核上修整出平坦的打击台面</p>
+                                </div>
+                            </div>
+                            <div class="process-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>打击剥片</h4>
+                                    <p>用石锤沿台面边缘垂直打击，剥取石片</p>
+                                </div>
+                            </div>
+                            <div class="process-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>修整加工</h4>
+                                    <p>对剥下的石片边缘进行二次修整，制成工具</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <div class="timeline-section">
+        <h2 class="timeline-title">中国石器技术发展时间线</h2>
+        <div class="timeline-container">
+            <div class="timeline-track">
+                <div class="timeline-item active" data-period="paleolithic">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h3>旧石器时代早期</h3>
+                        <span class="timeline-date">250万年 - 20万年前</span>
+                        <p>简单锤击法，石核-石片技术</p>
+                    </div>
+                </div>
+                <div class="timeline-item" data-period="middle">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h3>旧石器时代中期</h3>
+                        <span class="timeline-date">20万年 - 5万年前</span>
+                        <p>勒瓦娄哇技术，预制石核</p>
+                    </div>
+                </div>
+                <div class="timeline-item" data-period="late">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h3>旧石器时代晚期</h3>
+                        <span class="timeline-date">5万年 - 1万年前</span>
+                        <p>间接打击法，细石器技术</p>
+                    </div>
+                </div>
+                <div class="timeline-item" data-period="neolithic">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <h3>新石器时代</h3>
+                        <span class="timeline-date">1万年 - 4千年前</span>
+                        <p>磨制技术，磨光石器</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="main-footer">
+        <p>© 2026 中国石器技术发展研究 | 数字考古展示平台</p>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/animation.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

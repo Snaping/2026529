@@ -1,0 +1,166 @@
+namespace BatchRename.Forms;
+
+partial class RuleEditForm
+{
+    private System.ComponentModel.IContainer components = null;
+    private System.Windows.Forms.ComboBox cmbRuleType;
+    private System.Windows.Forms.GroupBox grpCommon;
+    private System.Windows.Forms.TextBox txtRuleName;
+    private System.Windows.Forms.Label label1;
+    private System.Windows.Forms.CheckBox chkEnabled;
+    private System.Windows.Forms.CheckBox chkApplyToExt;
+    private System.Windows.Forms.NumericUpDown numOrder;
+    private System.Windows.Forms.Label label2;
+    private System.Windows.Forms.GroupBox grpSpecific;
+    private System.Windows.Forms.Button btnOk;
+    private System.Windows.Forms.Button btnCancel;
+    private System.Windows.Forms.Panel pnlContent;
+    private System.Windows.Forms.Label lblDescription;
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && (components != null))
+        {
+            components.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+
+    private void InitializeComponent()
+    {
+        this.cmbRuleType = new System.Windows.Forms.ComboBox();
+        this.grpCommon = new System.Windows.Forms.GroupBox();
+        this.numOrder = new System.Windows.Forms.NumericUpDown();
+        this.label2 = new System.Windows.Forms.Label();
+        this.chkApplyToExt = new System.Windows.Forms.CheckBox();
+        this.chkEnabled = new System.Windows.Forms.CheckBox();
+        this.txtRuleName = new System.Windows.Forms.TextBox();
+        this.label1 = new System.Windows.Forms.Label();
+        this.grpSpecific = new System.Windows.Forms.GroupBox();
+        this.pnlContent = new System.Windows.Forms.Panel();
+        this.btnOk = new System.Windows.Forms.Button();
+        this.btnCancel = new System.Windows.Forms.Button();
+        this.lblDescription = new System.Windows.Forms.Label();
+        this.grpCommon.SuspendLayout();
+        ((System.ComponentModel.ISupportInitialize)(this.numOrder)).BeginInit();
+        this.grpSpecific.SuspendLayout();
+        this.SuspendLayout();
+        this.cmbRuleType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+        this.cmbRuleType.FormattingEnabled = true;
+        this.cmbRuleType.Location = new System.Drawing.Point(12, 12);
+        this.cmbRuleType.Name = "cmbRuleType";
+        this.cmbRuleType.Size = new System.Drawing.Size(500, 25);
+        this.cmbRuleType.TabIndex = 0;
+        this.cmbRuleType.SelectedIndexChanged += new System.EventHandler(this.cmbRuleType_SelectedIndexChanged);
+        this.grpCommon.Controls.Add(this.numOrder);
+        this.grpCommon.Controls.Add(this.label2);
+        this.grpCommon.Controls.Add(this.chkApplyToExt);
+        this.grpCommon.Controls.Add(this.chkEnabled);
+        this.grpCommon.Controls.Add(this.txtRuleName);
+        this.grpCommon.Controls.Add(this.label1);
+        this.grpCommon.Location = new System.Drawing.Point(12, 43);
+        this.grpCommon.Name = "grpCommon";
+        this.grpCommon.Size = new System.Drawing.Size(500, 85);
+        this.grpCommon.TabIndex = 1;
+        this.grpCommon.TabStop = false;
+        this.grpCommon.Text = "通用设置";
+        this.numOrder.Location = new System.Drawing.Point(380, 47);
+        this.numOrder.Maximum = new decimal(new int[] { 999, 0, 0, 0 });
+        this.numOrder.Minimum = new decimal(new int[] { 0, 0, 0, 0 });
+        this.numOrder.Name = "numOrder";
+        this.numOrder.Size = new System.Drawing.Size(80, 23);
+        this.numOrder.TabIndex = 5;
+        this.label2.AutoSize = true;
+        this.label2.Location = new System.Drawing.Point(340, 50);
+        this.label2.Name = "label2";
+        this.label2.Size = new System.Drawing.Size(32, 17);
+        this.label2.TabIndex = 4;
+        this.label2.Text = "顺序:";
+        this.chkApplyToExt.AutoSize = true;
+        this.chkApplyToExt.Location = new System.Drawing.Point(170, 48);
+        this.chkApplyToExt.Name = "chkApplyToExt";
+        this.chkApplyToExt.Size = new System.Drawing.Size(113, 21);
+        this.chkApplyToExt.TabIndex = 3;
+        this.chkApplyToExt.Text = "应用于扩展名";
+        this.chkApplyToExt.UseVisualStyleBackColor = true;
+        this.chkEnabled.AutoSize = true;
+        this.chkEnabled.Checked = true;
+        this.chkEnabled.CheckState = System.Windows.Forms.CheckState.Checked;
+        this.chkEnabled.Location = new System.Drawing.Point(15, 48);
+        this.chkEnabled.Name = "chkEnabled";
+        this.chkEnabled.Size = new System.Drawing.Size(54, 21);
+        this.chkEnabled.TabIndex = 2;
+        this.chkEnabled.Text = "启用";
+        this.chkEnabled.UseVisualStyleBackColor = true;
+        this.txtRuleName.Location = new System.Drawing.Point(65, 18);
+        this.txtRuleName.Name = "txtRuleName";
+        this.txtRuleName.Size = new System.Drawing.Size(395, 23);
+        this.txtRuleName.TabIndex = 1;
+        this.label1.AutoSize = true;
+        this.label1.Location = new System.Drawing.Point(12, 22);
+        this.label1.Name = "label1";
+        this.label1.Size = new System.Drawing.Size(44, 17);
+        this.label1.TabIndex = 0;
+        this.label1.Text = "名称:";
+        this.grpSpecific.Controls.Add(this.pnlContent);
+        this.grpSpecific.Location = new System.Drawing.Point(12, 134);
+        this.grpSpecific.Name = "grpSpecific";
+        this.grpSpecific.Size = new System.Drawing.Size(500, 280);
+        this.grpSpecific.TabIndex = 2;
+        this.grpSpecific.TabStop = false;
+        this.grpSpecific.Text = "规则设置";
+        this.pnlContent.AutoScroll = false;
+        this.pnlContent.BackColor = System.Drawing.SystemColors.Window;
+        this.pnlContent.BorderStyle = System.Windows.Forms.BorderStyle.None;
+        this.pnlContent.Dock = System.Windows.Forms.DockStyle.Fill;
+        this.pnlContent.Location = new System.Drawing.Point(3, 19);
+        this.pnlContent.Name = "pnlContent";
+        this.pnlContent.Size = new System.Drawing.Size(494, 258);
+        this.pnlContent.TabIndex = 0;
+        this.btnOk.Location = new System.Drawing.Point(346, 440);
+        this.btnOk.Name = "btnOk";
+        this.btnOk.Size = new System.Drawing.Size(80, 30);
+        this.btnOk.TabIndex = 3;
+        this.btnOk.Text = "确定";
+        this.btnOk.UseVisualStyleBackColor = true;
+        this.btnOk.Click += new System.EventHandler(this.btnOk_Click);
+        this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
+        this.btnCancel.Location = new System.Drawing.Point(432, 440);
+        this.btnCancel.Name = "btnCancel";
+        this.btnCancel.Size = new System.Drawing.Size(80, 30);
+        this.btnCancel.TabIndex = 4;
+        this.btnCancel.Text = "取消";
+        this.btnCancel.UseVisualStyleBackColor = true;
+        this.lblDescription.AutoSize = true;
+        this.lblDescription.Font = new System.Drawing.Font("Microsoft YaHei UI", 9F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point);
+        this.lblDescription.ForeColor = System.Drawing.SystemColors.GrayText;
+        this.lblDescription.Location = new System.Drawing.Point(12, 420);
+        this.lblDescription.MaximumSize = new System.Drawing.Size(500, 40);
+        this.lblDescription.Name = "lblDescription";
+        this.lblDescription.Size = new System.Drawing.Size(0, 17);
+        this.lblDescription.TabIndex = 5;
+        this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
+        this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+        this.ClientSize = new System.Drawing.Size(524, 482);
+        this.Controls.Add(this.lblDescription);
+        this.Controls.Add(this.btnCancel);
+        this.Controls.Add(this.btnOk);
+        this.Controls.Add(this.grpSpecific);
+        this.Controls.Add(this.grpCommon);
+        this.Controls.Add(this.cmbRuleType);
+        this.Font = new System.Drawing.Font("Microsoft YaHei UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point);
+        this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
+        this.MaximizeBox = false;
+        this.MinimizeBox = false;
+        this.Name = "RuleEditForm";
+        this.ShowInTaskbar = false;
+        this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+        this.Text = "编辑规则";
+        this.grpCommon.ResumeLayout(false);
+        this.grpCommon.PerformLayout();
+        ((System.ComponentModel.ISupportInitialize)(this.numOrder)).EndInit();
+        this.grpSpecific.ResumeLayout(false);
+        this.ResumeLayout(false);
+        this.PerformLayout();
+    }
+}

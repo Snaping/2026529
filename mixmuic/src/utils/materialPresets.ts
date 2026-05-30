@@ -1,0 +1,96 @@
+import { WallMaterial, MaterialProperties } from '@/types/audio';
+
+export const MATERIAL_PRESETS: Record<WallMaterial, MaterialProperties> = {
+  concrete: {
+    name: 'Concrete',
+    nameZh: '混凝土',
+    absorption: {
+      '125': 0.01,
+      '250': 0.02,
+      '500': 0.02,
+      '1000': 0.03,
+      '2000': 0.04,
+      '4000': 0.05,
+    },
+    reflection: 0.98,
+    color: '#8B8B8B',
+    description: '高密度材料，几乎全反射，产生长混响时间，适合模拟大厅、隧道等空间。',
+  },
+  brick: {
+    name: 'Brick',
+    nameZh: '砖块',
+    absorption: {
+      '125': 0.03,
+      '250': 0.03,
+      '500': 0.04,
+      '1000': 0.05,
+      '2000': 0.07,
+      '4000': 0.09,
+    },
+    reflection: 0.92,
+    color: '#B22222',
+    description: '中等密度，高频略有吸收，模拟普通房间、录音棚的典型材质。',
+  },
+  wood: {
+    name: 'Wood',
+    nameZh: '木质',
+    absorption: {
+      '125': 0.15,
+      '250': 0.11,
+      '500': 0.10,
+      '1000': 0.07,
+      '2000': 0.06,
+      '4000': 0.07,
+    },
+    reflection: 0.80,
+    color: '#8B4513',
+    description: '低频吸收较好，高频反射适中，模拟音乐厅、琴房的温暖音色。',
+  },
+  carpet: {
+    name: 'Carpet',
+    nameZh: '地毯',
+    absorption: {
+      '125': 0.05,
+      '250': 0.05,
+      '500': 0.10,
+      '1000': 0.20,
+      '2000': 0.45,
+      '4000': 0.65,
+    },
+    reflection: 0.55,
+    color: '#8FBC8F',
+    description: '高频强吸收，低频穿透，使混响听起来更暗、更干，常用于控制室。',
+  },
+  foam: {
+    name: 'Foam',
+    nameZh: '吸音棉',
+    absorption: {
+      '125': 0.15,
+      '250': 0.35,
+      '500': 0.75,
+      '1000': 0.90,
+      '2000': 0.95,
+      '4000': 0.98,
+    },
+    reflection: 0.15,
+    color: '#4169E1',
+    description: '全频段高效吸收，特别是中高频，模拟声学处理良好的录音室、消声室。',
+  },
+  curtain: {
+    name: 'Curtain',
+    nameZh: '窗帘',
+    absorption: {
+      '125': 0.10,
+      '250': 0.20,
+      '500': 0.45,
+      '1000': 0.65,
+      '2000': 0.70,
+      '4000': 0.60,
+    },
+    reflection: 0.40,
+    color: '#DDA0DD',
+    description: '中高频吸收良好，低频略有吸收，常用于家庭影院、听音室。',
+  },
+};
+
+export const MATERIAL_LIST: WallMaterial[] = ['concrete', 'brick', 'wood', 'carpet', 'foam', 'curtain'];

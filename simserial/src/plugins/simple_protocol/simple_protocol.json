@@ -1,0 +1,6 @@
+{
+    "name": "SimpleProtocol",
+    "version": "1.0.0",
+    "description": "Simple frame-based protocol parser",
+    "author": "SimSerial Team"
+}

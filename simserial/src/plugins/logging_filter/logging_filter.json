@@ -1,0 +1,6 @@
+{
+    "name": "LoggingFilter",
+    "version": "1.0.0",
+    "description": "Logs all serial port data to file",
+    "author": "SimSerial Team"
+}

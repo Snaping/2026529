@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>国际地层学年代表 - Geological Time Scale</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <h1>🌍 国际地层学年代表</h1>
+        <p class="subtitle">International Chronostratigraphic Chart</p>
+        <p class="hint">点击各个纪/世，查看典型化石、重大事件及中国板块变迁</p>
+    </header>
+
+    <main class="main-container">
+        <div class="era-nav">
+            <button class="era-btn active" data-era="all">全部</button>
+            <button class="era-btn" data-era="phanerozoic">显生宙</button>
+            <button class="era-btn" data-era="proterozoic">元古宙</button>
+            <button class="era-btn" data-era="archean">太古宙</button>
+            <button class="era-btn" data-era="hadean">冥古宙</button>
+        </div>
+
+        <div class="timeline-container" id="timeline-container">
+            <div class="timeline-zoom">
+                <button class="zoom-btn" id="zoom-out">-</button>
+                <span class="zoom-level" id="zoom-level">100%</span>
+                <button class="zoom-btn" id="zoom-in">+</button>
+            </div>
+            <div class="timeline-wrapper">
+                <div class="timeline" id="timeline"></div>
+            </div>
+        </div>
+
+        <div class="detail-panel" id="detail-panel">
+            <div class="detail-placeholder">
+                <div class="placeholder-icon">🦕</div>
+                <h2>欢迎探索地球历史</h2>
+                <p>点击上方时间轴中的任意纪/世，了解该时期的：</p>
+                <ul>
+                    <li>🦴 典型化石</li>
+                    <li>⚡ 重大地质事件</li>
+                    <li>🇨🇳 中国区域板块变迁</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="legend">
+            <h3>图例说明</h3>
+            <div class="legend-items">
+                <div class="legend-item">
+                    <span class="legend-color" style="background: #f94144;"></span>
+                    <span>新生代</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: #f9844a;"></span>
+                    <span>中生代</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: #f9c74f;"></span>
+                    <span>古生代</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: #90be6d;"></span>
+                    <span>元古宙</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: #43aa8b;"></span>
+                    <span>太古宙</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: #577590;"></span>
+                    <span>冥古宙</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

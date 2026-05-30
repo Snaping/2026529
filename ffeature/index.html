@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>情绪面孔识别平台</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="title">
+                <span class="emoji-animation">😊😢😠😱😮🤢</span>
+                情绪面孔识别平台
+            </h1>
+            <p class="subtitle">Ekman六种基本表情的智能交互识别</p>
+        </header>
+
+        <div class="emotion-cards">
+            <div class="emotion-card" data-emotion="happy">
+                <div class="emotion-icon">😊</div>
+                <div class="emotion-name">快乐</div>
+                <div class="emotion-bar">
+                    <div class="emotion-fill happy-fill" style="width: 0%"></div>
+                </div>
+                <div class="emotion-percent happy-text">0%</div>
+            </div>
+            <div class="emotion-card" data-emotion="sad">
+                <div class="emotion-icon">😢</div>
+                <div class="emotion-name">悲伤</div>
+                <div class="emotion-bar">
+                    <div class="emotion-fill sad-fill" style="width: 0%"></div>
+                </div>
+                <div class="emotion-percent sad-text">0%</div>
+            </div>
+            <div class="emotion-card" data-emotion="angry">
+                <div class="emotion-icon">😠</div>
+                <div class="emotion-name">愤怒</div>
+                <div class="emotion-bar">
+                    <div class="emotion-fill angry-fill" style="width: 0%"></div>
+                </div>
+                <div class="emotion-percent angry-text">0%</div>
+            </div>
+            <div class="emotion-card" data-emotion="fearful">
+                <div class="emotion-icon">😱</div>
+                <div class="emotion-name">恐惧</div>
+                <div class="emotion-bar">
+                    <div class="emotion-fill fearful-fill" style="width: 0%"></div>
+                </div>
+                <div class="emotion-percent fearful-text">0%</div>
+            </div>
+            <div class="emotion-card" data-emotion="surprised">
+                <div class="emotion-icon">😮</div>
+                <div class="emotion-name">惊讶</div>
+                <div class="emotion-bar">
+                    <div class="emotion-fill surprised-fill" style="width: 0%"></div>
+                </div>
+                <div class="emotion-percent surprised-text">0%</div>
+            </div>
+            <div class="emotion-card" data-emotion="disgusted">
+                <div class="emotion-icon">🤢</div>
+                <div class="emotion-name">厌恶</div>
+                <div class="emotion-bar">
+                    <div class="emotion-fill disgusted-fill" style="width: 0%"></div>
+                </div>
+                <div class="emotion-percent disgusted-text">0%</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="upload-section">
+                <h2>📷 上传照片进行识别</h2>
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="imageInput" accept="image/*" hidden>
+                    <div class="upload-content">
+                        <div class="upload-icon">📁</div>
+                        <p>点击或拖拽图片到此处</p>
+                        <p class="upload-hint">支持 JPG, PNG, GIF 格式</p>
+                    </div>
+                </div>
+                <button class="btn btn-camera" id="cameraBtn">
+                    📹 开启摄像头实时识别
+                </button>
+            </div>
+
+            <div class="preview-section">
+                <h2>👁️ 识别预览</h2>
+                <div class="preview-container">
+                    <video id="video" autoplay muted hidden></video>
+                    <img id="previewImage" alt="预览图片">
+                    <canvas id="overlay"></canvas>
+                    <div class="placeholder" id="placeholder">
+                        <div class="placeholder-icon">🖼️</div>
+                        <p>等待图片或摄像头...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-section" id="resultSection" style="display: none;">
+            <h2>🎯 识别结果</h2>
+            <div class="result-content">
+                <div class="dominant-emotion">
+                    <div class="dominant-icon" id="dominantIcon">😊</div>
+                    <div class="dominant-info">
+                        <p>主导情绪</p>
+                        <h3 id="dominantName">快乐</h3>
+                        <p class="dominant-confidence" id="dominantConfidence">置信度: 0%</p>
+                    </div>
+                </div>
+                <div class="face-info">
+                    <p>👤 检测到 <span id="faceCount">0</span> 张人脸</p>
+                    <p>⚡ 处理时间: <span id="processTime">0</span>ms</p>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>基于 Face-API.js | Paul Ekman 六种基本情绪理论</p>
+        </footer>
+    </div>
+
+    <div class="particles" id="particles"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>

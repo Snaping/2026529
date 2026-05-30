@@ -1,0 +1,22 @@
+#pragma once
+
+#define IDC_COMBO_PORT      1001
+#define IDC_COMBO_BAUDRATE  1002
+#define IDC_COMBO_DATABITS  1003
+#define IDC_COMBO_STOPBITS  1004
+#define IDC_COMBO_PARITY    1005
+#define IDC_BTN_OPEN        1006
+#define IDC_BTN_CLOSE       1007
+#define IDC_BTN_REFRESH     1008
+#define IDC_EDIT_SEND       1009
+#define IDC_EDIT_RECV       1010
+#define IDC_BTN_SEND        1011
+#define IDC_BTN_CLEAR_RECV  1012
+#define IDC_BTN_CLEAR_SEND  1013
+#define IDC_BTN_SAVE_RECV   1014
+#define IDC_BTN_SEND_FILE   1015
+#define IDC_CHK_HEX_SEND    1016
+#define IDC_CHK_HEX_RECV    1017
+#define IDC_CHK_TIMESTAMP   1018
+#define IDC_CHK_AUTOSCROLL  1019
+#define IDC_STATUS          1020

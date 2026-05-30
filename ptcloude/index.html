@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>氢原子电子云密度 3D 可视化</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene"></canvas>
+
+    <aside id="panel">
+      <h1>⚛ 氢原子电子云</h1>
+      <p class="subtitle">波函数概率密度 3D 可视化</p>
+
+      <section class="control-group">
+        <label>轨道类型</label>
+        <select id="orbital-select">
+          <optgroup label="n = 1">
+            <option value="1s" selected>1s</option>
+          </optgroup>
+          <optgroup label="n = 2">
+            <option value="2s">2s</option>
+            <option value="2pz">2p<sub>z</sub></option>
+            <option value="2px">2p<sub>x</sub></option>
+            <option value="2py">2p<sub>y</sub></option>
+          </optgroup>
+          <optgroup label="n = 3">
+            <option value="3s">3s</option>
+            <option value="3pz">3p<sub>z</sub></option>
+            <option value="3dz2">3d<sub>z²</sub></option>
+            <option value="3dxz">3d<sub>xz</sub></option>
+            <option value="3dyz">3d<sub>yz</sub></option>
+            <option value="3dx2y2">3d<sub>x²-y²</sub></option>
+            <option value="3dxy">3d<sub>xy</sub></option>
+          </optgroup>
+        </select>
+      </section>
+
+      <section class="control-group">
+        <label>粒子数量 <span id="particle-count-val">20000</span></label>
+        <input type="range" id="particle-count" min="5000" max="80000" step="5000" value="20000" />
+      </section>
+
+      <section class="control-group">
+        <label>粒子大小 <span id="particle-size-val">2.0</span></label>
+        <input type="range" id="particle-size" min="0.5" max="5.0" step="0.5" value="2.0" />
+      </section>
+
+      <section class="control-group">
+        <label>自动旋转</label>
+        <input type="checkbox" id="auto-rotate" checked />
+      </section>
+
+      <section class="control-group">
+        <label>显示波函数符号</label>
+        <input type="checkbox" id="show-sign" checked />
+      </section>
+
+      <section id="info" class="info-panel">
+        <div class="info-row"><span>主量子数 n</span><span id="info-n">1</span></div>
+        <div class="info-row"><span>角量子数 l</span><span id="info-l">0</span></div>
+        <div class="info-row"><span>磁量子数 m</span><span id="info-m">0</span></div>
+        <div class="info-row"><span>轨道名称</span><span id="info-name">1s</span></div>
+      </section>
+
+      <div id="loading" class="loading hidden">生成电子云中...</div>
+    </aside>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

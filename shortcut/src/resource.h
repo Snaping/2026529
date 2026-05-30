@@ -1,0 +1,23 @@
+#define RC_DLGBATCHEDIT  100
+#define RC_DLGINFO       200
+
+#define IDC_LNKLABEL     1000
+#define IDC_TARGETLABEL  1001
+#define IDC_ARGSLABEL    1002
+#define IDC_WORKDIRLABEL 1003
+#define IDC_ICONLABEL    1004
+#define IDC_DESCLABEL    1005
+#define IDC_STATUSLABEL  1006
+
+#define IDC_LNKPATH      101
+#define IDC_TARGETPATH   102
+#define IDC_ARGSEDIT     101
+#define IDC_WORKDIREDIT  102
+#define IDC_ICONEDIT     103
+
+#define IDC_CHK_ARGS     201
+#define IDC_CHK_WORKDIR  202
+#define IDC_CHK_ICON     203
+
+#define IDC_BTN_BROWSE_ICON  301
+#define IDC_BTN_BROWSE_DIR   302

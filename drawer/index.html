@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>墨韵千年 — 中国传统绘画发展变迁</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;400;500;600;700;900&family=Ma+Shan+Zheng&display=swap');
+
+        :root {
+            --ink-black: #1a1a1a;
+            --ink-dark: #2c2c2c;
+            --ink-medium: #4a4a4a;
+            --ink-light: #8a8a8a;
+            --rice-paper: #f5f0e8;
+            --rice-paper-dark: #e8dfd3;
+            --vermilion: #c23a2b;
+            --vermilion-light: #d4574a;
+            --gold: #b8860b;
+            --gold-light: #d4a852;
+            --jade: #5a7a5a;
+            --indigo: #3a5068;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background: var(--rice-paper);
+            color: var(--ink-black);
+            overflow-x: hidden;
+            line-height: 1.8;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--rice-paper-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--ink-light);
+            border-radius: 3px;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.5s ease;
+            background: transparent;
+        }
+
+        nav.scrolled {
+            background: rgba(245, 240, 232, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+            padding: 10px 40px;
+        }
+
+        .nav-logo {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 28px;
+            color: var(--ink-black);
+            text-decoration: none;
+            letter-spacing: 4px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--ink-medium);
+            font-size: 14px;
+            letter-spacing: 2px;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--vermilion);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--vermilion);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(180deg, #f5f0e8 0%, #ece5d8 50%, #e0d5c5 100%);
+        }
+
+        .hero-ink-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .ink-circle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0;
+            animation: inkSpread 3s ease-out forwards;
+        }
+
+        @keyframes inkSpread {
+            0% {
+                transform: scale(0);
+                opacity: 0.15;
+            }
+            50% {
+                opacity: 0.08;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 0.03;
+            }
+        }
+
+        .hero-mountains {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 40vh;
+            opacity: 0;
+            animation: mountainReveal 2s ease-out 1s forwards;
+        }
+
+        @keyframes mountainReveal {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 2;
+            position: relative;
+        }
+
+        .hero-title {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: clamp(48px, 8vw, 96px);
+            color: var(--ink-black);
+            letter-spacing: 12px;
+            margin-bottom: 16px;
+            opacity: 0;
+            animation: titleReveal 2s ease-out 0.5s forwards;
+        }
+
+        @keyframes titleReveal {
+            0% { opacity: 0; transform: translateY(20px); filter: blur(8px); }
+            100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        .hero-subtitle {
+            font-size: clamp(16px, 2vw, 22px);
+            color: var(--ink-light);
+            letter-spacing: 8px;
+            font-weight: 300;
+            opacity: 0;
+            animation: titleReveal 2s ease-out 1s forwards;
+        }
+
+        .hero-divider {
+            width: 60px;
+            height: 2px;
+            background: var(--vermilion);
+            margin: 24px auto;
+            opacity: 0;
+            animation: dividerReveal 1.5s ease-out 1.5s forwards;
+        }
+
+        @keyframes dividerReveal {
+            0% { width: 0; opacity: 0; }
+            100% { width: 60px; opacity: 1; }
+        }
+
+        .hero-desc {
+            font-size: 14px;
+            color: var(--ink-light);
+            letter-spacing: 4px;
+            max-width: 500px;
+            margin: 0 auto;
+            opacity: 0;
+            animation: titleReveal 2s ease-out 2s forwards;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            animation: titleReveal 2s ease-out 2.5s forwards;
+        }
+
+        .scroll-hint span {
+            font-size: 11px;
+            color: var(--ink-light);
+            letter-spacing: 3px;
+        }
+
+        .scroll-arrow {
+            width: 20px;
+            height: 20px;
+            border-right: 1.5px solid var(--ink-light);
+            border-bottom: 1.5px solid var(--ink-light);
+            transform: rotate(45deg);
+            animation: scrollBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes scrollBounce {
+            0%, 100% { transform: rotate(45deg) translate(0, 0); opacity: 0.5; }
+            50% { transform: rotate(45deg) translate(5px, 5px); opacity: 1; }
+        }
+
+        .intro-section {
+            padding: 120px 40px;
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .intro-section h2 {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 36px;
+            letter-spacing: 6px;
+            margin-bottom: 24px;
+            color: var(--ink-black);
+        }
+
+        .intro-section p {
+            font-size: 16px;
+            color: var(--ink-medium);
+            line-height: 2;
+            letter-spacing: 1px;
+        }
+
+        .brush-stroke-divider {
+            width: 100%;
+            max-width: 200px;
+            height: 4px;
+            margin: 40px auto;
+            background: linear-gradient(90deg, transparent, var(--ink-black), transparent);
+            border-radius: 2px;
+            opacity: 0.3;
+        }
+
+        .timeline-section {
+            padding: 80px 20px 120px;
+            position: relative;
+        }
+
+        .section-title {
+            text-align: center;
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: clamp(32px, 4vw, 48px);
+            letter-spacing: 8px;
+            margin-bottom: 16px;
+            color: var(--ink-black);
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 14px;
+            color: var(--ink-light);
+            letter-spacing: 4px;
+            margin-bottom: 80px;
+        }
+
+        .timeline {
+            position: relative;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, transparent, var(--ink-light), var(--ink-light), transparent);
+            transform: translateX(-50%);
+            opacity: 0.3;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 100px;
+            position: relative;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .timeline-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .timeline-item:nth-child(odd) {
+            flex-direction: row;
+        }
+
+        .timeline-item:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            top: 30px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--vermilion);
+            border: 3px solid var(--rice-paper);
+            box-shadow: 0 0 0 2px var(--vermilion);
+            transform: translateX(-50%);
+            z-index: 2;
+            transition: all 0.3s;
+        }
+
+        .timeline-item:hover .timeline-dot {
+            transform: translateX(-50%) scale(1.3);
+            box-shadow: 0 0 0 3px var(--vermilion), 0 0 15px rgba(194, 58, 43, 0.3);
+        }
+
+        .timeline-content {
+            width: 45%;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.06);
+            transition: all 0.4s ease;
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+
+        .timeline-content:hover {
+            box-shadow: 0 8px 40px rgba(0,0,0,0.1);
+            transform: translateY(-4px);
+        }
+
+        .timeline-item:nth-child(odd) .timeline-content {
+            margin-right: auto;
+        }
+
+        .timeline-item:nth-child(even) .timeline-content {
+            margin-left: auto;
+        }
+
+        .era-image {
+            width: 100%;
+            height: 220px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .era-image::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background: linear-gradient(transparent, rgba(0,0,0,0.4));
+        }
+
+        .era-badge {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: var(--vermilion);
+            color: white;
+            padding: 4px 14px;
+            border-radius: 4px;
+            font-size: 12px;
+            letter-spacing: 2px;
+            z-index: 1;
+        }
+
+        .era-body {
+            padding: 28px;
+        }
+
+        .era-name {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 28px;
+            letter-spacing: 4px;
+            color: var(--ink-black);
+            margin-bottom: 4px;
+        }
+
+        .era-period {
+            font-size: 13px;
+            color: var(--vermilion);
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+        }
+
+        .era-characteristic {
+            font-size: 14px;
+            color: var(--ink-medium);
+            line-height: 1.9;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: linear-gradient(135deg, #faf8f4, #f5f0e8);
+            border-radius: 8px;
+            border-left: 3px solid var(--vermilion);
+        }
+
+        .era-section-label {
+            font-size: 12px;
+            color: var(--gold);
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .era-artists {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .artist-tag {
+            background: white;
+            border: 1px solid var(--rice-paper-dark);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--ink-medium);
+            transition: all 0.3s;
+            cursor: default;
+        }
+
+        .artist-tag:hover {
+            background: var(--vermilion);
+            color: white;
+            border-color: var(--vermilion);
+        }
+
+        .era-works {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .work-item {
+            font-size: 13px;
+            color: var(--ink-medium);
+            padding: 8px 12px 8px 20px;
+            position: relative;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .work-item:hover {
+            background: #faf8f4;
+            color: var(--vermilion);
+        }
+
+        .work-item::before {
+            content: '◆';
+            position: absolute;
+            left: 0;
+            color: var(--gold);
+            font-size: 8px;
+            top: 12px;
+        }
+
+        .work-item::after {
+            content: '点击查看';
+            position: absolute;
+            right: 12px;
+            font-size: 11px;
+            color: var(--ink-light);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .work-item:hover::after {
+            opacity: 1;
+        }
+
+        .work-modal-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .demo-section {
+            padding: 100px 20px;
+            background: linear-gradient(180deg, var(--rice-paper) 0%, #ece5d8 50%, var(--rice-paper) 100%);
+        }
+
+        .demo-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 60px;
+        }
+
+        .demo-card {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            text-align: center;
+            transition: all 0.4s;
+            cursor: pointer;
+            border: 1px solid rgba(0,0,0,0.04);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .demo-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+        }
+
+        .demo-card h3 {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 24px;
+            letter-spacing: 4px;
+            margin-bottom: 12px;
+            color: var(--ink-black);
+        }
+
+        .demo-card p {
+            font-size: 13px;
+            color: var(--ink-light);
+            line-height: 1.8;
+            letter-spacing: 1px;
+        }
+
+        .demo-canvas-wrap {
+            width: 100%;
+            height: 200px;
+            margin: 20px 0;
+            position: relative;
+            background: #faf8f4;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .demo-canvas-wrap canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .demo-btn {
+            display: inline-block;
+            padding: 8px 24px;
+            background: var(--ink-black);
+            color: var(--rice-paper);
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Serif SC', serif;
+        }
+
+        .demo-btn:hover {
+            background: var(--vermilion);
+            transform: scale(1.05);
+        }
+
+        .gallery-section {
+            padding: 100px 20px;
+        }
+
+        .gallery-grid {
+            max-width: 1100px;
+            margin: 60px auto 0;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            aspect-ratio: 4/3;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.08);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            color: white;
+            transform: translateY(100%);
+            transition: transform 0.4s ease;
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            transform: translateY(0);
+        }
+
+        .gallery-overlay h4 {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 20px;
+            letter-spacing: 3px;
+        }
+
+        .gallery-overlay span {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .gallery-item:nth-child(1) {
+            grid-column: span 2;
+            grid-row: span 1;
+        }
+
+        .gallery-item:nth-child(4) {
+            grid-column: span 1;
+            grid-row: span 2;
+            aspect-ratio: auto;
+        }
+
+        footer {
+            background: var(--ink-black);
+            color: var(--rice-paper-dark);
+            padding: 60px 40px;
+            text-align: center;
+        }
+
+        .footer-title {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 28px;
+            letter-spacing: 6px;
+            margin-bottom: 16px;
+            color: var(--rice-paper);
+        }
+
+        .footer-text {
+            font-size: 13px;
+            color: var(--ink-light);
+            letter-spacing: 2px;
+            line-height: 2;
+        }
+
+        .footer-quote {
+            margin-top: 30px;
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 14px;
+            color: var(--ink-light);
+            font-style: italic;
+            letter-spacing: 2px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 2000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            max-width: 800px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            background: var(--rice-paper);
+            border-radius: 12px;
+            padding: 40px;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--ink-light);
+            transition: color 0.3s;
+        }
+
+        .modal-close:hover {
+            color: var(--vermilion);
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 44px;
+            height: 44px;
+            background: var(--ink-black);
+            color: var(--rice-paper);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s;
+            z-index: 999;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .back-to-top:hover {
+            background: var(--vermilion);
+        }
+
+        .ink-wash-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.03;
+        }
+
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--rice-paper);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease;
+        }
+
+        .loading-screen.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-text {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 32px;
+            letter-spacing: 8px;
+            color: var(--ink-black);
+        }
+
+        .loading-bar {
+            width: 120px;
+            height: 2px;
+            background: var(--rice-paper-dark);
+            margin-top: 20px;
+            border-radius: 1px;
+            overflow: hidden;
+        }
+
+        .loading-bar-inner {
+            width: 0%;
+            height: 100%;
+            background: var(--ink-black);
+            border-radius: 1px;
+            transition: width 0.3s;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .timeline::before {
+                left: 20px;
+            }
+
+            .timeline-item,
+            .timeline-item:nth-child(even) {
+                flex-direction: column;
+                padding-left: 50px;
+            }
+
+            .timeline-content,
+            .timeline-item:nth-child(odd) .timeline-content,
+            .timeline-item:nth-child(even) .timeline-content {
+                width: 100%;
+                margin: 0;
+            }
+
+            .timeline-dot {
+                left: 20px;
+            }
+
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .gallery-item:nth-child(1) {
+                grid-column: span 1;
+            }
+
+            .gallery-item:nth-child(4) {
+                grid-row: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-text">墨韵千年</div>
+        <div class="loading-bar">
+            <div class="loading-bar-inner" id="loadingBar"></div>
+        </div>
+    </div>
+
+    <svg class="ink-wash-bg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <filter id="inkFilter">
+            <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="4" result="noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="50"/>
+        </filter>
+        <circle cx="300" cy="400" r="250" fill="#1a1a1a" filter="url(#inkFilter)" opacity="0.5"/>
+        <circle cx="900" cy="300" r="200" fill="#1a1a1a" filter="url(#inkFilter)" opacity="0.3"/>
+        <circle cx="1200" cy="600" r="180" fill="#1a1a1a" filter="url(#inkFilter)" opacity="0.4"/>
+    </svg>
+
+    <nav id="mainNav">
+        <a href="#" class="nav-logo">墨韵千年</a>
+        <ul class="nav-links">
+            <li><a href="#intro">概述</a></li>
+            <li><a href="#timeline">发展脉络</a></li>
+            <li><a href="#demo">技法演示</a></li>
+            <li><a href="#gallery">名作鉴赏</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero" id="hero">
+        <div class="hero-ink-bg" id="heroInkBg"></div>
+        <svg class="hero-mountains" viewBox="0 0 1440 400" preserveAspectRatio="none">
+            <defs>
+                <linearGradient id="mountainGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" style="stop-color:#2c2c2c;stop-opacity:0.15"/>
+                    <stop offset="100%" style="stop-color:#2c2c2c;stop-opacity:0.02"/>
+                </linearGradient>
+                <linearGradient id="mountainGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" style="stop-color:#1a1a1a;stop-opacity:0.1"/>
+                    <stop offset="100%" style="stop-color:#1a1a1a;stop-opacity:0.01"/>
+                </linearGradient>
+                <filter id="mountainBlur">
+                    <feGaussianBlur stdDeviation="2"/>
+                </filter>
+            </defs>
+            <path d="M0,400 L0,280 Q120,180 240,250 Q360,150 480,220 Q600,120 720,200 Q840,100 960,180 Q1080,80 1200,160 Q1320,100 1440,200 L1440,400 Z" fill="url(#mountainGrad1)" filter="url(#mountainBlur)"/>
+            <path d="M0,400 L0,320 Q180,240 360,300 Q540,200 720,280 Q900,180 1080,260 Q1260,200 1440,280 L1440,400 Z" fill="url(#mountainGrad2)" filter="url(#mountainBlur)"/>
+        </svg>
+        <div class="hero-content">
+            <h1 class="hero-title">墨韵千年</h1>
+            <div class="hero-divider"></div>
+            <p class="hero-subtitle">中国传统绘画发展变迁</p>
+            <p class="hero-desc">从远古彩陶纹饰到当代水墨新境，纵览五千年丹青流变，感悟笔墨间的东方美学</p>
+        </div>
+        <div class="scroll-hint">
+            <span>向下探索</span>
+            <div class="scroll-arrow"></div>
+        </div>
+    </section>
+
+    <section class="intro-section" id="intro">
+        <h2>丹青流变 · 千年传承</h2>
+        <div class="brush-stroke-divider"></div>
+        <p>
+            中国绘画，源远流长，自新石器时代彩陶上的纹饰萌芽，历经数千年的演变与发展，
+            形成了独特的艺术体系。从魏晋的"以形写神"到宋元的"写意传情"，
+            从工笔重彩到泼墨写意，每一个时代都在笔墨间留下了独特的印记。
+            这不仅是一部绘画技法的演进史，更是一部中华民族审美意识的变迁史。
+        </p>
+    </section>
+
+    <section class="timeline-section" id="timeline">
+        <h2 class="section-title">发展脉络</h2>
+        <p class="section-subtitle">纵览千年丹青 · 感悟笔墨变迁</p>
+        <div class="timeline" id="timelineContainer"></div>
+    </section>
+
+    <section class="demo-section" id="demo">
+        <div class="demo-container">
+            <h2 class="section-title">技法演示</h2>
+            <p class="section-subtitle">感受笔墨韵味 · 体验传统技法</p>
+            <div class="demo-grid">
+                <div class="demo-card">
+                    <h3>水墨晕染</h3>
+                    <p>水墨画最核心的技法——以水调墨，浓淡相宜</p>
+                    <div class="demo-canvas-wrap">
+                        <canvas id="inkWashCanvas"></canvas>
+                    </div>
+                    <button class="demo-btn" onclick="startInkWash()">点击演示</button>
+                </div>
+                <div class="demo-card">
+                    <h3>笔法韵律</h3>
+                    <p>中锋、侧锋、逆锋，不同笔法呈现不同线条美感</p>
+                    <div class="demo-canvas-wrap">
+                        <canvas id="brushCanvas"></canvas>
+                    </div>
+                    <button class="demo-btn" onclick="startBrushDemo()">点击演示</button>
+                </div>
+                <div class="demo-card">
+                    <h3>山水皴法</h3>
+                    <p>披麻皴、斧劈皴、雨点皴——表现山石肌理的核心技法</p>
+                    <div class="demo-canvas-wrap">
+                        <canvas id="cunCanvas"></canvas>
+                    </div>
+                    <button class="demo-btn" onclick="startCunDemo()">点击演示</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="gallery-section" id="gallery">
+        <h2 class="section-title">名作鉴赏</h2>
+        <p class="section-subtitle">传世经典 · 跨越时空的对话</p>
+        <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+
+    <footer>
+        <div class="footer-title">墨韵千年</div>
+        <div class="footer-text">
+            中国传统绘画发展变迁平台<br>
+            以数字化方式传承与弘扬中华绘画艺术
+        </div>
+        <div class="footer-quote">
+            "外师造化，中得心源" —— 张璪
+        </div>
+    </footer>
+
+    <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+        <div class="modal-content" id="modalContent">
+            <button class="modal-close" onclick="document.getElementById('modalOverlay').classList.remove('active')">×</button>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+    function imgUrl(prompt, size) {
+        return 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=' + encodeURIComponent(prompt) + '&image_size=' + (size || 'landscape_16_9');
+    }
+
+    const eras = [
+        {
+            name: '新石器时代',
+            period: '约公元前5000年 — 前2000年',
+            badge: '绘画萌芽',
+            image: imgUrl('Chinese Neolithic painted pottery with geometric spiral patterns on clay vessel, ancient artifact museum photography, warm earth tones'),
+            characteristic: '中国绘画的最早源头可追溯至新石器时代的彩陶纹饰。先民们在陶器表面绘制鱼纹、蛙纹、几何纹样等，线条简练而富有节奏感。这些纹饰兼具实用与审美功能，展现出先民对自然万物的观察与抽象表达能力，是华夏审美意识的最初觉醒。',
+            artists: [],
+            works: [
+                { name: '人面鱼纹彩陶盆（半坡类型）', img: imgUrl('Neolithic Chinese painted pottery basin with human face and fish design, Banpo type, ancient artifact, museum display') },
+                { name: '舞蹈纹彩陶盆（马家窑类型）', img: imgUrl('Neolithic Chinese Majiayao painted pottery basin with dancing figures, ancient artifact, museum display') },
+                { name: '鹳鱼石斧图彩陶缸', img: imgUrl('Neolithic Chinese painted pottery jar with stork fish and stone axe design, ancient ceramic artifact') }
+            ],
+            detail: '彩陶纹饰的绘制工具可能是毛笔的雏形，以矿物颜料着色。纹饰主题多与渔猎生活、图腾崇拜相关，鱼纹象征生殖繁衍，蛙纹寓意生命循环。几何纹样从具象逐步抽象化，体现了先民从模仿自然到审美抽象的思维跃迁。'
+        },
+        {
+            name: '先秦时期',
+            period: '约公元前2000年 — 前221年',
+            badge: '礼乐绘画',
+            image: imgUrl('Chinese Warring States period silk painting with dragon and phoenix design, ancient silk artifact, museum photography, dark background'),
+            characteristic: '商周青铜器纹饰威严神秘，饕餮纹、夔龙纹展现出礼乐文明的庄重气象。战国帛画则是迄今所见最早的独幅绘画，以毛笔绘于丝帛之上，线条流畅挺拔，已具备中国绘画以线造型的基本特征，标志着绘画从工艺装饰走向独立艺术形态。',
+            artists: [],
+            works: [
+                { name: '人物龙凤帛画（战国）', img: imgUrl('Warring States Chinese silk painting of lady with dragon and phoenix, ancient silk artifact, museum collection') },
+                { name: '人物御龙帛画（战国）', img: imgUrl('Warring States Chinese silk painting of man riding dragon, ancient silk artifact, museum collection') },
+                { name: '青铜器饕餮纹', img: imgUrl('Chinese Shang Zhou dynasty bronze vessel with taotie mask motif, ancient bronze artifact, museum display') }
+            ],
+            detail: '战国帛画的发现具有划时代意义。《人物龙凤帛画》以墨线勾勒，设色平涂，画面中女子侧身而立，龙凤翱翔于上，表达了引魂升天的主题。此画证明中国画"以线为骨"的造型传统在先秦已臻成熟，为后世卷轴画奠定了技法基础。'
+        },
+        {
+            name: '秦汉时期',
+            period: '公元前221年 — 公元220年',
+            badge: '雄浑气象',
+            image: imgUrl('Chinese Han dynasty tomb mural painting with figures and architecture, ancient wall painting artifact, museum photography'),
+            characteristic: '秦汉绘画气势雄浑、题材广泛。宫殿壁画、墓室壁画、画像石砖构成三大体系。人物画渐趋成熟，线条粗犷有力；画像石以刀代笔，构图饱满，反映了汉代"事死如事生"的丧葬观念和宏阔的宇宙观。绘画开始承载更丰富的社会功能。',
+            artists: [],
+            works: [
+                { name: '马王堆汉墓T形帛画', img: imgUrl('Mawangdui Han dynasty T-shaped silk painting with celestial scenes, ancient silk artifact, Hunan Provincial Museum') },
+                { name: '卜千秋墓壁画', img: imgUrl('Han dynasty tomb mural painting with mythological figures and animals, ancient wall painting, Luoyang museum') },
+                { name: '武梁祠画像石', img: imgUrl('Han dynasty stone relief carving from Wu Liang shrine, depicting historical scenes, ancient stone carving') },
+                { name: '和林格尔汉墓壁画', img: imgUrl('Han dynasty tomb mural with farming and hunting scenes, Inner Mongolia ancient wall painting') }
+            ],
+            detail: '马王堆汉墓T形帛画是秦汉绘画的巅峰之作。画面分天上、人间、地下三段，描绘了轪侯夫人升仙的想象场景。线条纤细流畅，色彩鲜艳，构图繁复而有序，充分展现了汉代绘画的高超技艺和浪漫想象，也是研究汉代丧葬文化和神仙思想的珍贵资料。'
+        },
+        {
+            name: '魏晋南北朝',
+            period: '公元220年 — 589年',
+            badge: '以形写神',
+            image: imgUrl('Chinese Jin dynasty scroll painting of Luoshen Goddess of Luo River, classical Chinese figure painting, silk scroll, museum quality'),
+            characteristic: '魏晋时期绘画获得独立审美地位，画家开始追求"传神写照"。顾恺之提出"以形写神"理论，人物画注重眼神与精神气质刻画。卷轴画兴起，使绘画的观赏方式发生根本变化。佛教美术传入，敦煌壁画开始营建，中西艺术在此交融碰撞。',
+            artists: ['顾恺之', '陆探微', '张僧繇'],
+            works: [
+                { name: '洛神赋图', img: imgUrl('Chinese classical painting Luoshen Goddess of Luo River by Gu Kaizhi, elegant figure in flowing robes, silk scroll painting') },
+                { name: '女史箴图', img: imgUrl('Chinese classical painting Admonitions of the Instructress to the Court Ladies by Gu Kaizhi, court women, silk scroll, British Museum') },
+                { name: '列女仁智图', img: imgUrl('Chinese classical painting Wise and Benevolent Women by Gu Kaizhi, traditional figure painting on silk scroll') }
+            ],
+            detail: '顾恺之（约348-409），字长康，被称为"画绝""才绝""痴绝"。他的人物画特别注重点睛，认为"传神写照，正在阿堵中"。其画作线条如春蚕吐丝，细密匀称，被称为"高古游丝描"。《洛神赋图》以曹植文学为蓝本，将文学意境转化为视觉图像，是中国画"诗画合一"传统的开端。'
+        },
+        {
+            name: '隋唐时期',
+            period: '公元581年 — 907年',
+            badge: '盛世丹青',
+            image: imgUrl('Chinese Tang dynasty painting of court ladies and palace scene, vibrant colors, silk scroll painting, classical Chinese art'),
+            characteristic: '隋唐绘画达到空前繁荣，人物、山水、花鸟各科完备。初唐人物画承六朝遗风，盛唐则气象万千——吴道子"吴带当风"的宗教画，张萱、周昉的绮罗人物画，展子虔的青绿山水，王维的水墨山水，共同构成了大唐绘画的璀璨画卷。画院制度初步建立。',
+            artists: ['展子虔', '吴道子', '阎立本', '张萱', '周昉', '王维', '韩干'],
+            works: [
+                { name: '游春图', img: imgUrl('Chinese Sui dynasty Spring Outing painting by Zhan Ziqian, blue-green landscape with figures, earliest landscape scroll painting') },
+                { name: '步辇图', img: imgUrl('Chinese Tang dynasty painting Emperor Taizong receiving Tibetan envoy, Yan Liben, court scene, silk scroll, Palace Museum') },
+                { name: '送子天王图', img: imgUrl('Chinese Tang dynasty painting of heavenly king with child, Wu Daozi style, religious Buddhist painting, silk scroll') },
+                { name: '虢国夫人游春图', img: imgUrl('Chinese Tang dynasty painting Lady of Guoguo on spring outing, Zhang Xuan, court ladies on horseback, silk scroll') },
+                { name: '簪花仕女图', img: imgUrl('Chinese Tang dynasty painting Court Ladies Wearing Flowers, Zhou Fang, elegant women in garden, silk scroll, Liaoning Provincial Museum') },
+                { name: '照夜白', img: imgUrl('Chinese Tang dynasty painting Night-Shining White horse by Han Gan, famous horse painting, Metropolitan Museum, ink on paper') }
+            ],
+            detail: '吴道子（约680-759），被尊为"画圣"。其宗教画线条奔放，衣带飘举，人称"吴带当风"，与北齐曹仲达的"曹衣出水"并称。传说他在大同殿一日画完嘉陵江三百里山水，可见其用笔之快、功力之深。展子虔《游春图》是现存最早的山水卷轴画，开青绿山水先河。王维以诗入画，被董其昌推为"南宗之祖"。'
+        },
+        {
+            name: '五代两宋',
+            period: '公元907年 — 1279年',
+            badge: '山水巅峰',
+            image: imgUrl('Chinese Song dynasty landscape painting with mountains and mist, ink wash painting style, classical Chinese shanshui painting, silk scroll'),
+            characteristic: '五代两宋是中国山水画的黄金时代。荆浩、关仝的北方山水雄伟壮丽，董源、巨然的南方山水秀润温雅。北宋范宽《溪山行旅图》被誉为"宋画第一"。宋代画院制度完善，徽宗赵佶推崇"格物"精神，花鸟画精微入理。同时文人画思想萌芽，苏轼提出"诗画本一律"。',
+            artists: ['荆浩', '关仝', '董源', '巨然', '范宽', '郭熙', '张择端', '赵佶', '马远', '夏圭'],
+            works: [
+                { name: '匡庐图', img: imgUrl('Chinese Five Dynasties landscape painting Mount Lu by Jing Hao, monumental mountain ink painting, silk scroll') },
+                { name: '溪山行旅图', img: imgUrl('Chinese Song dynasty monumental landscape painting with massive mountain waterfall and tiny figures, Fan Kuan style ink painting, silk scroll') },
+                { name: '早春图', img: imgUrl('Chinese Song dynasty Early Spring landscape painting by Guo Xi, misty mountains with valley, ink on silk, National Palace Museum') },
+                { name: '清明上河图', img: imgUrl('Chinese Song dynasty cityscape painting showing bustling street life along river, Zhang Zeduan style scroll painting') },
+                { name: '千里江山图', img: imgUrl('Chinese Song dynasty blue-green landscape painting with magnificent mountains and rivers, Wang Ximeng style mineral pigment painting') },
+                { name: '踏歌图', img: imgUrl('Chinese Song dynasty painting Farmers Singing and Dancing by Ma Yuan, one-corner composition landscape, silk scroll') }
+            ],
+            detail: '范宽《溪山行旅图》以巨碑式构图展现北方山岳的雄伟气魄，雨点皴刻画山石肌理，画面中主峰占据三分之二幅面，予人以强烈视觉震撼。张择端《清明上河图》则以长卷形式描绘汴京市井百态，人物逾五百，是了解宋代社会生活的百科全书式画作。王希孟《千里江山图》以青绿重彩绘千里河山，年仅十八完成此旷世杰作。'
+        },
+        {
+            name: '元代',
+            period: '公元1271年 — 1368年',
+            badge: '文人画兴',
+            image: imgUrl('Chinese Yuan dynasty ink painting of distant mountains and sparse trees, minimalist literati painting style, rice paper texture'),
+            characteristic: '元代文人画全面兴盛，画家以书画寄情，追求"逸笔草草，不求形似"。赵孟頫倡导"书画同源"，将书法用笔融入绘画。黄公望、吴镇、倪瓒、王蒙被尊为"元四家"，各具面貌——黄之苍茫、吴之浑厚、倪之疏淡、王之繁密。水墨写意成为主流，诗书画印合而为一。',
+            artists: ['赵孟頫', '黄公望', '吴镇', '倪瓒', '王蒙', '高克恭'],
+            works: [
+                { name: '富春山居图', img: imgUrl('Chinese Yuan dynasty landscape painting with rolling hills and river, Huang Gongwang style ink wash, minimalist literati painting') },
+                { name: '鹊华秋色图', img: imgUrl('Chinese Yuan dynasty painting Autumn Colors on Qiao and Hua Mountains by Zhao Mengfu, ink landscape, National Palace Museum') },
+                { name: '六君子图', img: imgUrl('Chinese Yuan dynasty painting Six Gentlemen trees by Ni Zan, sparse trees and empty pavilion, minimalist ink painting') },
+                { name: '青卞隐居图', img: imgUrl('Chinese Yuan dynasty painting Seclusion in Qingbian Mountains by Wang Meng, dense composition ink landscape, Shanghai Museum') },
+                { name: '渔庄秋霁图', img: imgUrl('Chinese Yuan dynasty painting Fishermans Lodge in Autumn Twilight by Ni Zan, one river two banks composition, ink painting') }
+            ],
+            detail: '黄公望（1269-1354）的《富春山居图》被誉为"画中兰亭"。此画历时数年完成，描绘富春江两岸秋景，笔墨苍润，气韵天成。明末遭焚毁，幸存两段：前段《剩山图》藏浙江省博物馆，后段《无用师卷》藏台北故宫博物院。倪瓒的山水构图极简，一河两岸、疏树空亭，以"惜墨如金"著称，将文人画的萧散淡逸推到极致。'
+        },
+        {
+            name: '明代',
+            period: '公元1368年 — 1644年',
+            badge: '流派纷呈',
+            image: imgUrl('Chinese Ming dynasty painting of elegant garden scene with pine trees and pavilion, Wu school literati painting style, silk scroll'),
+            characteristic: '明代绘画流派纷呈，以吴门画派影响最大。沈周、文徵明、唐寅、仇英合称"明四家"，吴门画派承元人笔墨而更趋文雅。浙派以戴进、吴伟为代表，画风劲健豪放。董其昌提出"南北宗论"，以禅喻画，对后世影响深远。花鸟画方面，陈淳、徐渭开创大写意花鸟，笔墨恣肆。',
+            artists: ['沈周', '文徵明', '唐寅', '仇英', '董其昌', '陈淳', '徐渭', '戴进'],
+            works: [
+                { name: '庐山高图', img: imgUrl('Chinese Ming dynasty painting Mount Lu by Shen Zhou, towering mountain landscape, Wu school ink painting, silk scroll') },
+                { name: '桃源仙境图', img: imgUrl('Chinese Ming dynasty painting Paradise of Immortals by Qiu Ying, blue-green landscape with figures, silk scroll') },
+                { name: '秋风纨扇图', img: imgUrl('Chinese Ming dynasty painting Autumn Wind and Fan by Tang Yin, elegant lady holding fan, figure painting, silk scroll') },
+                { name: '汉宫春晓图', img: imgUrl('Chinese Ming dynasty painting Spring Morning in Han Palace by Qiu Ying, palace ladies in garden, colorful silk scroll') },
+                { name: '墨葡萄图', img: imgUrl('Chinese Ming dynasty wild cursive ink painting of grapes and vines, Xu Wei style expressive brushwork, rice paper') }
+            ],
+            detail: '吴门画派以苏州为中心，画家多为文人学士，作品追求书卷气和淡雅格调。唐寅（唐伯虎）才华横溢，山水人物俱佳，却一生坎坷，其画兼有文人的雅致与职业画家的功力。徐渭的大写意花鸟画前无古人，以狂草笔法入画，《墨葡萄图》笔墨纵横，酣畅淋漓，开八大山人、吴昌硕等后学先路。'
+        },
+        {
+            name: '清代',
+            period: '公元1644年 — 1912年',
+            badge: '传承变革',
+            image: imgUrl('Chinese Qing dynasty painting of expressive bird on rock with ink splashes, Bada Shanren style, minimalist Chinese painting'),
+            characteristic: '清代绘画在传承中孕育变革。"四僧"（弘仁、髡残、八大山人、石涛）以画抒怀，作品个性鲜明、不拘成法。石涛主张"搜尽奇峰打草稿"，强调写生与创造。扬州八怪突破传统，郑板桥画竹自成一格。宫廷绘画在郎世宁等中西画家推动下融入透视法，开"海西画派"先声。',
+            artists: ['八大山人', '石涛', '弘仁', '髡残', '郑板桥', '金农', '郎世宁', '任伯年'],
+            works: [
+                { name: '荷石水禽图', img: imgUrl('Chinese Qing dynasty painting of lotus rock and water birds by Bada Shanren, minimalist ink painting, expressive brushwork') },
+                { name: '淮扬洁秋图', img: imgUrl('Chinese Qing dynasty landscape painting by Shitao, autumn scenery with river and mountains, expressive ink wash') },
+                { name: '竹石图', img: imgUrl('Chinese Qing dynasty painting of bamboo and rock by Zheng Banqiao, ink bamboo painting, elegant brushwork') },
+                { name: '百骏图', img: imgUrl('Chinese Qing dynasty painting of hundred horses by Giuseppe Castiglione, Western perspective with Chinese brushwork, palace painting') },
+                { name: '孔雀竹石图', img: imgUrl('Chinese Qing dynasty painting of peacock with bamboo and rock by Ren Bonian, colorful bird painting, silk scroll') }
+            ],
+            detail: '八大山人（朱耷）为明宗室后裔，国破家亡后削发为僧。其画笔简意赅，鱼鸟常作白眼向人之态，以寄亡国之痛与孤傲之志。笔墨极简而意蕴无穷，对后世大写意花鸟影响深远。石涛（原济）则主张"笔墨当随时代"，反对泥古不化，其画山水千变万化，《画语录》是中国画论的巅峰之作。'
+        },
+        {
+            name: '近现代',
+            period: '公元1912年 — 至今',
+            badge: '融合创新',
+            image: imgUrl('Chinese modern ink painting combining traditional and contemporary style, bold brushwork with vibrant colors, modern Chinese art'),
+            characteristic: '近现代中国绘画在中西碰撞中寻求变革。齐白石"妙在似与不似之间"，将民间趣味融入文人笔墨；徐悲鸿引进西方写实主义，以素描改良国画；张大千晚年创泼彩泼墨新法；林风眠融合中西，开形式探索新路。当代水墨艺术更趋多元，实验水墨、新文人画等流派并存，中国绘画在传承与革新中续写新篇。',
+            artists: ['齐白石', '徐悲鸿', '张大千', '林风眠', '潘天寿', '黄宾虹', '傅抱石', '李可染'],
+            works: [
+                { name: '虾', img: imgUrl('Chinese modern ink painting of translucent shrimps with delicate brushwork, Qi Baishi style, minimalist composition') },
+                { name: '奔马图', img: imgUrl('Chinese modern ink painting of galloping horse by Xu Beihong, dynamic brushwork, powerful horse in motion') },
+                { name: '庐山图', img: imgUrl('Chinese modern splashed ink and color landscape painting by Zhang Daqian, abstract mountains with blue green mineral pigments') },
+                { name: '春山瑞松图', img: imgUrl('Chinese modern landscape painting of spring mountains and pine trees, Pan Tianshou style, bold composition ink painting') },
+                { name: '万山红遍', img: imgUrl('Chinese modern landscape painting of red mountains covered in autumn foliage, Li Keran style, dense ink with red pigment') },
+                { name: '江山如此多娇', img: imgUrl('Chinese modern monumental landscape painting of rivers and mountains, Fu Baoshi and Guan Shanyue, Great Hall of the People') }
+            ],
+            detail: '齐白石（1864-1957）出身农家，大器晚成。他笔下的虾、蟹、昆虫生动传神，以粗细、浓淡、干湿的笔墨变化，在似与不似之间达到完美平衡。徐悲鸿（1895-1953）留法归国后致力美术教育，其《奔马图》以西方解剖学为基础，结合中国笔墨精神，成为时代象征。张大千晚年目疾后创泼彩法，以石青石绿泼洒于画面，再以传统笔墨收拾，气象万千，被誉为"五百年来一大千"。'
+        }
+    ];
+
+    const galleryItems = [
+        { title: '溪山行旅图', era: '北宋 · 范宽', img: imgUrl('Chinese Song dynasty monumental landscape painting with massive mountain waterfall and tiny figures, Fan Kuan style ink painting, silk scroll') },
+        { title: '千里江山图', era: '北宋 · 王希孟', img: imgUrl('Chinese Song dynasty blue-green landscape painting with magnificent mountains and rivers, Wang Ximeng style mineral pigment painting') },
+        { title: '清明上河图', era: '北宋 · 张择端', img: imgUrl('Chinese Song dynasty cityscape painting showing bustling street life along river, Zhang Zeduan style scroll painting') },
+        { title: '富春山居图', era: '元 · 黄公望', img: imgUrl('Chinese Yuan dynasty landscape painting with rolling hills and river, Huang Gongwang style ink wash, minimalist literati painting') },
+        { title: '墨葡萄图', era: '明 · 徐渭', img: imgUrl('Chinese Ming dynasty wild cursive ink painting of grapes and vines, Xu Wei style expressive brushwork, rice paper') },
+        { title: '虾', era: '近现代 · 齐白石', img: imgUrl('Chinese modern ink painting of translucent shrimps with delicate brushwork, Qi Baishi style, minimalist composition') },
+    ];
+
+    function buildTimeline() {
+        const container = document.getElementById('timelineContainer');
+        eras.forEach((era, i) => {
+            const item = document.createElement('div');
+            item.className = 'timeline-item';
+            item.innerHTML = `
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <div class="era-image" style="background-image:url('${era.image}')" onerror="this.style.backgroundImage='none'">
+                        <div class="era-badge">${era.badge}</div>
+                    </div>
+                    <div class="era-body">
+                        <h3 class="era-name">${era.name}</h3>
+                        <div class="era-period">${era.period}</div>
+                        <div class="era-characteristic">${era.characteristic}</div>
+                        ${era.artists.length ? `<div class="era-section-label">代表画家</div><div class="era-artists">${era.artists.map(a => `<span class="artist-tag">${a}</span>`).join('')}</div>` : ''}
+                        <div class="era-section-label">代表作品 <span style="font-size:11px;color:var(--ink-light);font-weight:400;">点击查看作品图</span></div>
+                        <div class="era-works">${era.works.map((w, wi) => `<div class="work-item" onclick="event.stopPropagation();showWorkDetail(${i},${wi})">${w.name}</div>`).join('')}</div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    function buildGallery() {
+        const grid = document.getElementById('galleryGrid');
+        galleryItems.forEach((item, idx) => {
+            const el = document.createElement('div');
+            el.className = 'gallery-item';
+            el.onclick = () => showGalleryDetail(idx);
+            el.innerHTML = `
+                <img src="${item.img}" alt="${item.title}" loading="lazy" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22450%22><rect fill=%22%23f5f0e8%22 width=%22600%22 height=%22450%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22serif%22 font-size=%2222%22 fill=%22%238a8a8a%22>${encodeURIComponent(item.title)}</text></svg>'"/>
+                <div class="gallery-overlay">
+                    <h4>${item.title}</h4>
+                    <span>${item.era}</span>
+                </div>
+            `;
+            grid.appendChild(el);
+        });
+    }
+
+    function showGalleryDetail(index) {
+        const item = galleryItems[index];
+        const body = document.getElementById('modalBody');
+        body.innerHTML = `
+            <img src="${item.img}" style="width:100%;max-height:450px;object-fit:contain;border-radius:8px;background:#faf8f4;margin-bottom:20px;" alt="${item.title}" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22450%22><rect fill=%22%23f5f0e8%22 width=%22600%22 height=%22450%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22serif%22 font-size=%2222%22 fill=%22%238a8a8a%22>${encodeURIComponent(item.title)}</text></svg>'"/>
+            <h2 style="font-family:'Ma Shan Zheng',cursive;font-size:28px;letter-spacing:4px;margin-bottom:8px;">${item.title}</h2>
+            <div style="color:var(--vermilion);font-size:13px;letter-spacing:2px;margin-bottom:16px;">${item.era}</div>
+        `;
+        document.getElementById('modalOverlay').classList.add('active');
+    }
+
+    function showEraDetail(index) {
+        const era = eras[index];
+        const body = document.getElementById('modalBody');
+        body.innerHTML = `
+            <div style="margin-bottom:20px;">
+                <img src="${era.image}" style="width:100%;height:200px;object-fit:cover;border-radius:8px;" alt="${era.name}"/>
+            </div>
+            <h2 style="font-family:'Ma Shan Zheng',cursive;font-size:32px;letter-spacing:4px;margin-bottom:8px;">${era.name}</h2>
+            <div style="color:var(--vermilion);font-size:13px;letter-spacing:2px;margin-bottom:20px;">${era.period}</div>
+            <div style="font-size:15px;color:var(--ink-medium);line-height:2;padding:20px;background:#faf8f4;border-radius:8px;border-left:3px solid var(--vermilion);margin-bottom:20px;">${era.detail}</div>
+            ${era.artists.length ? `<div style="margin-bottom:16px;"><div style="font-size:12px;color:var(--gold);letter-spacing:3px;margin-bottom:8px;font-weight:600;">代表画家</div><div style="display:flex;flex-wrap:wrap;gap:8px;">${era.artists.map(a => `<span style="background:white;border:1px solid var(--rice-paper-dark);padding:4px 12px;border-radius:20px;font-size:13px;color:var(--ink-medium);">${a}</span>`).join('')}</div></div>` : ''}
+            <div><div style="font-size:12px;color:var(--gold);letter-spacing:3px;margin-bottom:8px;font-weight:600;">代表作品</div>${era.works.map((w, wi) => `<div style="font-size:13px;color:var(--ink-medium);padding:6px 0;border-bottom:1px solid var(--rice-paper-dark);cursor:pointer;transition:color 0.3s;" onmouseover="this.style.color='var(--vermilion)'" onmouseout="this.style.color='var(--ink-medium)'" onclick="showWorkDetail(${index},${wi})">◆ ${w.name} <span style="font-size:11px;color:var(--ink-light);margin-left:6px;">点击查看</span></div>`).join('')}</div>
+        `;
+        document.getElementById('modalOverlay').classList.add('active');
+    }
+
+    function showWorkDetail(eraIndex, workIndex) {
+        const era = eras[eraIndex];
+        const work = era.works[workIndex];
+        const body = document.getElementById('modalBody');
+        body.innerHTML = `
+            <img src="${work.img}" class="work-modal-image" alt="${work.name}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22300%22><rect fill=%22%23f5f0e8%22 width=%22600%22 height=%22300%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22serif%22 font-size=%2220%22 fill=%22%238a8a8a%22>${encodeURIComponent(work.name)}</text></svg>'"/>
+            <h2 style="font-family:'Ma Shan Zheng',cursive;font-size:28px;letter-spacing:4px;margin-bottom:8px;">${work.name}</h2>
+            <div style="color:var(--vermilion);font-size:13px;letter-spacing:2px;margin-bottom:16px;">${era.name} · ${era.period}</div>
+            <div style="font-size:14px;color:var(--ink-medium);line-height:2;padding:16px;background:#faf8f4;border-radius:8px;border-left:3px solid var(--gold);margin-bottom:16px;">此作品为${era.name}时期的代表作品，体现了该时期"${era.badge}"的绘画特征与艺术成就。</div>
+            <div style="font-size:12px;color:var(--ink-light);letter-spacing:2px;">所属时期：<span style="color:var(--vermilion);cursor:pointer;" onclick="showEraDetail(${eraIndex})">${era.name}</span></div>
+        `;
+        document.getElementById('modalOverlay').classList.add('active');
+    }
+
+    function closeModal(e) {
+        if (e.target === document.getElementById('modalOverlay')) {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+    }
+
+    function createHeroInkEffects() {
+        const bg = document.getElementById('heroInkBg');
+        const circles = [
+            { x: '20%', y: '30%', size: 300, delay: 0 },
+            { x: '70%', y: '20%', size: 250, delay: 0.3 },
+            { x: '40%', y: '60%', size: 350, delay: 0.6 },
+            { x: '80%', y: '70%', size: 200, delay: 0.9 },
+            { x: '10%', y: '80%', size: 280, delay: 1.2 },
+        ];
+        circles.forEach(c => {
+            const el = document.createElement('div');
+            el.className = 'ink-circle';
+            el.style.cssText = `left:${c.x};top:${c.y};width:${c.size}px;height:${c.size}px;background:radial-gradient(circle,rgba(26,26,26,0.12),transparent 70%);animation-delay:${c.delay}s;transform:translate(-50%,-50%);`;
+            bg.appendChild(el);
+        });
+    }
+
+    function initScrollAnimations() {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+
+        document.querySelectorAll('.timeline-item').forEach(item => {
+            observer.observe(item);
+        });
+    }
+
+    function initNavScroll() {
+        const nav = document.getElementById('mainNav');
+        const btn = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                nav.classList.add('scrolled');
+                btn.classList.add('visible');
+            } else {
+                nav.classList.remove('scrolled');
+                btn.classList.remove('visible');
+            }
+        });
+    }
+
+    function initInkWashCanvas() {
+        const canvas = document.getElementById('inkWashCanvas');
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width * 2;
+        canvas.height = rect.height * 2;
+        canvas.style.width = rect.width + 'px';
+        canvas.style.height = rect.height + 'px';
+        const ctx = canvas.getContext('2d');
+        ctx.scale(2, 2);
+        ctx.fillStyle = '#faf8f4';
+        ctx.fillRect(0, 0, rect.width, rect.height);
+
+        canvas._demoWidth = rect.width;
+        canvas._demoHeight = rect.height;
+        canvas._ctx = ctx;
+    }
+
+    function startInkWash() {
+        const canvas = document.getElementById('inkWashCanvas');
+        const ctx = canvas._ctx;
+        const w = canvas._demoWidth;
+        const h = canvas._demoHeight;
+
+        ctx.fillStyle = '#faf8f4';
+        ctx.fillRect(0, 0, w, h);
+
+        const blobs = [];
+        const numBlobs = 6;
+        for (let i = 0; i < numBlobs; i++) {
+            blobs.push({
+                x: w * 0.2 + Math.random() * w * 0.6,
+                y: h * 0.2 + Math.random() * h * 0.6,
+                maxR: 30 + Math.random() * 50,
+                r: 0,
+                opacity: 0.08 + Math.random() * 0.12,
+                speed: 0.8 + Math.random() * 0.6,
+                startFrame: i * 20
+            });
+        }
+
+        let frame = 0;
+        function animate() {
+            frame++;
+            let allDone = true;
+
+            blobs.forEach(b => {
+                if (frame < b.startFrame) { allDone = false; return; }
+                const progress = frame - b.startFrame;
+                if (b.r < b.maxR) {
+                    b.r += b.speed;
+                    allDone = false;
+                }
+
+                const gradient = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+                gradient.addColorStop(0, `rgba(26,26,26,${b.opacity})`);
+                gradient.addColorStop(0.5, `rgba(26,26,26,${b.opacity * 0.5})`);
+                gradient.addColorStop(1, 'rgba(26,26,26,0)');
+
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                ctx.fillStyle = gradient;
+                ctx.fill();
+
+                if (b.r > b.maxR * 0.3 && Math.random() < 0.03) {
+                    const dx = (Math.random() - 0.5) * b.r * 0.8;
+                    const dy = (Math.random() - 0.5) * b.r * 0.8;
+                    const sr = 3 + Math.random() * 8;
+                    const sg = ctx.createRadialGradient(b.x + dx, b.y + dy, 0, b.x + dx, b.y + dy, sr);
+                    sg.addColorStop(0, `rgba(26,26,26,${b.opacity * 0.6})`);
+                    sg.addColorStop(1, 'rgba(26,26,26,0)');
+                    ctx.beginPath();
+                    ctx.arc(b.x + dx, b.y + dy, sr, 0, Math.PI * 2);
+                    ctx.fillStyle = sg;
+                    ctx.fill();
+                }
+            });
+
+            if (!allDone) {
+                requestAnimationFrame(animate);
+            }
+        }
+        animate();
+    }
+
+    function initBrushCanvas() {
+        const canvas = document.getElementById('brushCanvas');
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width * 2;
+        canvas.height = rect.height * 2;
+        canvas.style.width = rect.width + 'px';
+        canvas.style.height = rect.height + 'px';
+        const ctx = canvas.getContext('2d');
+        ctx.scale(2, 2);
+        ctx.fillStyle = '#faf8f4';
+        ctx.fillRect(0, 0, rect.width, rect.height);
+
+        canvas._demoWidth = rect.width;
+        canvas._demoHeight = rect.height;
+        canvas._ctx = ctx;
+    }
+
+    function startBrushDemo() {
+        const canvas = document.getElementById('brushCanvas');
+        const ctx = canvas._ctx;
+        const w = canvas._demoWidth;
+        const h = canvas._demoHeight;
+
+        ctx.fillStyle = '#faf8f4';
+        ctx.fillRect(0, 0, w, h);
+
+        const strokes = [
+            { label: '中锋', y: h * 0.2, width: 3, opacity: 0.7, type: 'center' },
+            { label: '侧锋', y: h * 0.45, width: 12, opacity: 0.5, type: 'side' },
+            { label: '逆锋', y: h * 0.7, width: 5, opacity: 0.6, type: 'reverse' },
+        ];
+
+        let strokeIndex = 0;
+        let pointIndex = 0;
+        const totalPoints = 60;
+        const startX = w * 0.15;
+        const endX = w * 0.75;
+
+        ctx.font = '13px "Noto Serif SC", serif';
+        ctx.fillStyle = 'rgba(138,138,138,0.6)';
+        ctx.fillText('← 点击演示笔法 →', w * 0.35, h * 0.5);
+
+        function animateStroke() {
+            if (strokeIndex >= strokes.length) return;
+
+            const stroke = strokes[strokeIndex];
+            const t = pointIndex / totalPoints;
+            const x = startX + (endX - startX) * t;
+
+            let y;
+            if (stroke.type === 'center') {
+                y = stroke.y;
+            } else if (stroke.type === 'side') {
+                y = stroke.y + Math.sin(t * Math.PI * 3) * 3;
+            } else {
+                y = stroke.y + Math.sin(t * Math.PI * 8) * 2;
+            }
+
+            let currentWidth = stroke.width;
+            if (stroke.type === 'reverse') {
+                currentWidth = stroke.width * (1 + Math.random() * 0.5);
+            }
+
+            ctx.beginPath();
+            ctx.arc(x, y, currentWidth / 2, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(26,26,26,${stroke.opacity})`;
+            ctx.fill();
+
+            if (pointIndex === 0) {
+                ctx.font = '12px "Noto Serif SC", serif';
+                ctx.fillStyle = 'rgba(194,58,43,0.7)';
+                ctx.fillText(stroke.label, endX + 10, stroke.y + 4);
+            }
+
+            pointIndex++;
+            if (pointIndex >= totalPoints) {
+                strokeIndex++;
+                pointIndex = 0;
+            }
+
+            setTimeout(() => requestAnimationFrame(animateStroke), 20);
+        }
+
+        ctx.fillStyle = '#faf8f4';
+        ctx.fillRect(0, 0, w, h);
+        animateStroke();
+    }
+
+    function initCunCanvas() {
+        const canvas = document.getElementById('cunCanvas');
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width * 2;
+        canvas.height = rect.height * 2;
+        canvas.style.width = rect.width + 'px';
+        canvas.style.height = rect.height + 'px';
+        const ctx = canvas.getContext('2d');
+        ctx.scale(2, 2);
+        ctx.fillStyle = '#faf8f4';
+        ctx.fillRect(0, 0, rect.width, rect.height);
+
+        canvas._demoWidth = rect.width;
+        canvas._demoHeight = rect.height;
+        canvas._ctx = ctx;
+    }
+
+    function startCunDemo() {
+        const canvas = document.getElementById('cunCanvas');
+        const ctx = canvas._ctx;
+        const w = canvas._demoWidth;
+        const h = canvas._demoHeight;
+
+        ctx.fillStyle = '#faf8f4';
+        ctx.fillRect(0, 0, w, h);
+
+        const methods = [
+            { label: '披麻皴', x: w * 0.17, type: 'pima' },
+            { label: '斧劈皴', x: w * 0.5, type: 'fupi' },
+            { label: '雨点皴', x: w * 0.83, type: 'yudian' },
+        ];
+
+        ctx.font = '11px "Noto Serif SC", serif';
+        ctx.fillStyle = 'rgba(194,58,43,0.7)';
+        methods.forEach(m => {
+            ctx.fillText(m.label, m.x - 16, h * 0.92);
+        });
+
+        let methodIndex = 0;
+        let strokeIndex = 0;
+        const strokesPerMethod = 8;
+
+        function drawCunStroke() {
+            if (methodIndex >= methods.length) return;
+
+            const m = methods[methodIndex];
+            const baseY = h * 0.15;
+            const spread = h * 0.65;
+
+            if (m.type === 'pima') {
+                const y = baseY + (strokeIndex / strokesPerMethod) * spread;
+                ctx.beginPath();
+                ctx.moveTo(m.x - 25, y);
+                ctx.quadraticCurveTo(m.x, y + 15 + Math.random() * 10, m.x + 25, y + 5);
+                ctx.strokeStyle = `rgba(26,26,26,${0.3 + Math.random() * 0.3})`;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            } else if (m.type === 'fupi') {
+                const y = baseY + (strokeIndex / strokesPerMethod) * spread;
+                ctx.beginPath();
+                ctx.moveTo(m.x - 15, y - 10);
+                ctx.lineTo(m.x + 10, y + 20);
+                ctx.strokeStyle = `rgba(26,26,26,${0.4 + Math.random() * 0.3})`;
+                ctx.lineWidth = 2 + Math.random() * 2;
+                ctx.stroke();
+            } else if (m.type === 'yudian') {
+                const cols = 3;
+                for (let c = 0; c < cols; c++) {
+                    const cx = m.x + (c - 1) * 12;
+                    const y = baseY + (strokeIndex / strokesPerMethod) * spread + (Math.random() - 0.5) * 8;
+                    ctx.beginPath();
+                    ctx.arc(cx, y, 1.5 + Math.random() * 1.5, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(26,26,26,${0.3 + Math.random() * 0.4})`;
+                    ctx.fill();
+                }
+            }
+
+            strokeIndex++;
+            if (strokeIndex >= strokesPerMethod) {
+                methodIndex++;
+                strokeIndex = 0;
+            }
+
+            setTimeout(() => requestAnimationFrame(drawCunStroke), 80);
+        }
+
+        drawCunStroke();
+    }
+
+    function initCanvases() {
+        initInkWashCanvas();
+        initBrushCanvas();
+        initCunCanvas();
+    }
+
+    window.addEventListener('load', () => {
+        const bar = document.getElementById('loadingBar');
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += Math.random() * 30;
+            if (progress >= 100) {
+                progress = 100;
+                bar.style.width = '100%';
+                clearInterval(interval);
+                setTimeout(() => {
+                    document.getElementById('loadingScreen').classList.add('fade-out');
+                    setTimeout(() => {
+                        document.getElementById('loadingScreen').style.display = 'none';
+                    }, 800);
+                }, 300);
+            } else {
+                bar.style.width = progress + '%';
+            }
+        }, 200);
+
+        buildTimeline();
+        buildGallery();
+        createHeroInkEffects();
+        initNavScroll();
+
+        setTimeout(() => {
+            initScrollAnimations();
+            initCanvases();
+        }, 100);
+    });
+
+    window.addEventListener('resize', () => {
+        setTimeout(initCanvases, 100);
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+    });
+    </script>
+</body>
+</html>

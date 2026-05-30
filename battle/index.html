@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>免疫系统大作战</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            overflow: hidden;
+        }
+        
+        .scene {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 50%, #80deea 100%);
+            overflow: hidden;
+        }
+        
+        .cell-bg {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.6) 0%, rgba(200,230,255,0.3) 100%);
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.05); }
+        }
+        
+        .virus {
+            position: absolute;
+            transition: all 0.5s ease;
+            cursor: pointer;
+        }
+        
+        .virus.shake {
+            animation: shake 0.3s ease-in-out infinite;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+        
+        .antibody {
+            position: absolute;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .antigen-marker {
+            position: absolute;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+        
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            animation: particle-fade 1s ease-out forwards;
+        }
+        
+        @keyframes particle-fade {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0) translateY(-50px); }
+        }
+        
+        .info-bubble {
+            position: absolute;
+            background: white;
+            border-radius: 20px;
+            padding: 10px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            animation: bubble-pop 0.5s ease-out;
+            z-index: 100;
+        }
+        
+        @keyframes bubble-pop {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .info-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid white;
+        }
+        
+        .control-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            transition: width 0.3s ease;
+        }
+        
+        .macrophage {
+            position: absolute;
+            transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .exit-path {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(to bottom, transparent, rgba(255,150,150,0.3));
+            pointer-events: none;
+        }
+        
+        .sparkle {
+            position: absolute;
+            animation: sparkle 0.8s ease-out forwards;
+            pointer-events: none;
+        }
+        
+        @keyframes sparkle {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            100% { transform: scale(2) rotate(180deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="m-0 p-0">
+    <div class="scene" id="scene">
+        <div id="cellBackgrounds"></div>
+        
+        <div class="exit-path" id="exitPath" style="display: none;"></div>
+        
+        <div id="gameArea" class="w-full h-full"></div>
+        
+        <div class="absolute top-4 left-1/2 transform -translate-x-1/2 z-50">
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg px-8 py-4">
+                <h1 class="text-2xl font-bold text-center text-indigo-600 mb-2" id="stageTitle">
+                    🦠 第一关：病毒入侵！
+                </h1>
+                <p class="text-gray-600 text-center" id="stageDesc">
+                    坏病毒想要进入我们的身体！
+                </p>
+            </div>
+        </div>
+        
+        <div class="absolute top-4 right-4 z-50">
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-4 w-64">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm font-medium text-gray-600">免疫力值</span>
+                    <span class="text-lg font-bold text-green-500" id="healthScore">100</span>
+                </div>
+                <div class="progress-bar mb-3">
+                    <div class="progress-fill" id="healthBar" style="width: 100%"></div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-gray-600">消灭病毒</span>
+                    <span class="text-lg font-bold text-red-500"><span id="killCount">0</span> / <span id="totalVirus">5</span></span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-50">
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg px-6 py-4 flex gap-4">
+                <button id="startBtn" class="control-btn bg-gradient-to-r from-green-400 to-green-500 text-white px-8 py-3 rounded-full font-bold shadow-md hover:shadow-lg">
+                    ▶️ 开始演示
+                </button>
+                <button id="resetBtn" class="control-btn bg-gradient-to-r from-blue-400 to-blue-500 text-white px-8 py-3 rounded-full font-bold shadow-md hover:shadow-lg">
+                    🔄 重新开始
+                </button>
+                <button id="autoBtn" class="control-btn bg-gradient-to-r from-purple-400 to-purple-500 text-white px-8 py-3 rounded-full font-bold shadow-md hover:shadow-lg">
+                    🤖 自动演示
+                </button>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-8 left-4 z-50">
+            <div class="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-4">
+                <h3 class="font-bold text-gray-700 mb-2">📚 角色介绍</h3>
+                <div class="space-y-2 text-sm">
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">🦠</span>
+                        <span class="text-gray-600">病毒 - 坏蛋！</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">🔷</span>
+                        <span class="text-gray-600">抗体 - 卫士</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">🟢</span>
+                        <span class="text-gray-600">巨噬细胞 - 清道夫</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const gameState = {
+            isPlaying: false,
+            isAuto: false,
+            currentStage: 0,
+            health: 100,
+            killCount: 0,
+            totalViruses: 5,
+            viruses: [],
+            antibodies: [],
+            macrophages: [],
+            antigens: [],
+            sessionId: 0,
+            timers: [],
+            intervals: []
+        };
+
+        const stages = [
+            {
+                title: "🦠 第一关：病毒入侵！",
+                desc: "坏病毒想要进入我们的身体！"
+            },
+            {
+                title: "🔍 第二关：发现敌人！",
+                desc: "免疫系统发现了病毒的抗原标记！"
+            },
+            {
+                title: "🛡️ 第三关：抗体出击！",
+                desc: "抗体正在识别并结合病毒！"
+            },
+            {
+                title: "🟢 第四关：巨噬细胞！",
+                desc: "巨噬细胞来清理被标记的病毒！"
+            },
+            {
+                title: "🎉 胜利！",
+                desc: "病毒被成功清除出体外！"
+            }
+        ];
+
+        function addTimeout(fn, delay) {
+            const id = setTimeout(fn, delay);
+            gameState.timers.push(id);
+            return id;
+        }
+
+        function addInterval(fn, delay) {
+            const id = setInterval(fn, delay);
+            gameState.intervals.push(id);
+            return id;
+        }
+
+        function clearAllTimers() {
+            gameState.timers.forEach(id => clearTimeout(id));
+            gameState.intervals.forEach(id => clearInterval(id));
+            gameState.timers = [];
+            gameState.intervals = [];
+        }
+
+        function isCurrentSession() {
+            return gameState.isPlaying;
+        }
+
+        function createVirusSVG(size = 60) {
+            return `
+                <svg width="${size}" height="${size}" viewBox="0 0 100 100">
+                    <defs>
+                        <radialGradient id="virusGrad" cx="30%" cy="30%">
+                            <stop offset="0%" style="stop-color:#ff6b6b;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#ee5a5a;stop-opacity:1" />
+                        </radialGradient>
+                    </defs>
+                    <circle cx="50" cy="50" r="35" fill="url(#virusGrad)" stroke="#d63031" stroke-width="3"/>
+                    ${[...Array(8)].map((_, i) => {
+                        const angle = (i * 45) * Math.PI / 180;
+                        const x1 = 50 + Math.cos(angle) * 35;
+                        const y1 = 50 + Math.sin(angle) * 35;
+                        const x2 = 50 + Math.cos(angle) * 50;
+                        const y2 = 50 + Math.sin(angle) * 50;
+                        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d63031" stroke-width="4" stroke-linecap="round"/>
+                                <circle cx="${x2}" cy="${y2}" r="5" fill="#d63031"/>`;
+                    }).join('')}
+                    <ellipse cx="40" cy="45" rx="8" ry="10" fill="white"/>
+                    <ellipse cx="60" cy="45" rx="8" ry="10" fill="white"/>
+                    <circle cx="42" cy="47" r="5" fill="#2d3436"/>
+                    <circle cx="62" cy="47" r="5" fill="#2d3436"/>
+                    <path d="M 35 65 Q 50 75 65 65" stroke="#2d3436" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <text x="50" y="90" text-anchor="middle" font-size="10" fill="#d63031">病毒</text>
+                </svg>
+            `;
+        }
+
+        function createAntibodySVG(size = 50) {
+            return `
+                <svg width="${size}" height="${size}" viewBox="0 0 100 100">
+                    <defs>
+                        <linearGradient id="antiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#74b9ff;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#0984e3;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M 30 20 L 30 50 Q 30 70 50 75 Q 70 70 70 50 L 70 20" 
+                          fill="none" stroke="url(#antiGrad)" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M 30 35 L 10 20" stroke="url(#antiGrad)" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M 70 35 L 90 20" stroke="url(#antiGrad)" stroke-width="8" stroke-linecap="round"/>
+                    <circle cx="10" cy="18" r="8" fill="#fdcb6e"/>
+                    <circle cx="90" cy="18" r="8" fill="#fdcb6e"/>
+                    <text x="50" y="95" text-anchor="middle" font-size="9" fill="#0984e3">抗体</text>
+                </svg>
+            `;
+        }
+
+        function createMacrophageSVG(size = 80) {
+            return `
+                <svg width="${size}" height="${size}" viewBox="0 0 100 100">
+                    <defs>
+                        <radialGradient id="macroGrad" cx="30%" cy="30%">
+                            <stop offset="0%" style="stop-color:#81ecec;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#00cec9;stop-opacity:1" />
+                        </radialGradient>
+                    </defs>
+                    <ellipse cx="50" cy="50" rx="40" ry="35" fill="url(#macroGrad)" stroke="#00b894" stroke-width="3"/>
+                    <ellipse cx="35" cy="40" rx="10" ry="12" fill="white"/>
+                    <circle cx="37" cy="42" r="6" fill="#2d3436"/>
+                    <circle cx="39" cy="40" r="2" fill="white"/>
+                    <ellipse cx="65" cy="40" rx="10" ry="12" fill="white"/>
+                    <circle cx="67" cy="42" r="6" fill="#2d3436"/>
+                    <circle cx="69" cy="40" r="2" fill="white"/>
+                    <path d="M 25 60 Q 35 70 50 65 Q 65 70 75 60" stroke="#2d3436" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="85" cy="50" rx="15" ry="8" fill="#81ecec" stroke="#00b894" stroke-width="2"/>
+                    <ellipse cx="15" cy="50" rx="15" ry="8" fill="#81ecec" stroke="#00b894" stroke-width="2"/>
+                    <text x="50" y="92" text-anchor="middle" font-size="9" fill="#00b894">巨噬细胞</text>
+                </svg>
+            `;
+        }
+
+        function createAntigenMarker(size = 30) {
+            return `
+                <svg width="${size}" height="${size}" viewBox="0 0 100 100" class="antigen-marker">
+                    <polygon points="50,10 90,90 10,90" fill="#fdcb6e" stroke="#f39c12" stroke-width="4"/>
+                    <text x="50" y="70" text-anchor="middle" font-size="24" fill="#d35400" font-weight="bold">!</text>
+                </svg>
+            `;
+        }
+
+        function createCellBackgrounds() {
+            const container = document.getElementById('cellBackgrounds');
+            for (let i = 0; i < 15; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell-bg';
+                const size = Math.random() * 100 + 50;
+                cell.style.width = size + 'px';
+                cell.style.height = size + 'px';
+                cell.style.left = Math.random() * 100 + '%';
+                cell.style.top = Math.random() * 100 + '%';
+                cell.style.animationDelay = Math.random() * 5 + 's';
+                cell.style.opacity = 0.3 + Math.random() * 0.3;
+                container.appendChild(cell);
+            }
+        }
+
+        function createVirus() {
+            const gameArea = document.getElementById('gameArea');
+            const virus = document.createElement('div');
+            virus.className = 'virus';
+            virus.innerHTML = createVirusSVG(70);
+            virus.style.left = Math.random() * (window.innerWidth - 100) + 'px';
+            virus.style.top = '-80px';
+            virus.dataset.id = Date.now() + Math.random();
+            virus.dataset.captured = 'false';
+            virus.dataset.marked = 'false';
+            virus.dataset.eaten = 'false';
+            
+            gameArea.appendChild(virus);
+            gameState.viruses.push(virus);
+            
+            animateVirusEntry(virus);
+            
+            virus.addEventListener('click', () => {
+                if (isCurrentSession() && virus.dataset.marked === 'true' && virus.dataset.captured === 'false' && virus.dataset.eaten === 'false') {
+                    captureVirus(virus);
+                }
+            });
+            
+            return virus;
+        }
+
+        function animateVirusEntry(virus) {
+            const targetY = Math.random() * (window.innerHeight - 300) + 100;
+            const targetX = parseFloat(virus.style.left);
+            
+            let currentY = -80;
+            const speed = 2;
+            
+            const fall = addInterval(() => {
+                if (!isCurrentSession() || virus.dataset.eaten === 'true') {
+                    clearInterval(fall);
+                    const idx = gameState.intervals.indexOf(fall);
+                    if (idx > -1) gameState.intervals.splice(idx, 1);
+                    return;
+                }
+                
+                currentY += speed;
+                virus.style.top = currentY + 'px';
+                
+                const wobble = Math.sin(currentY / 30) * 10;
+                virus.style.left = (targetX + wobble) + 'px';
+                
+                if (currentY >= targetY) {
+                    clearInterval(fall);
+                    const idx = gameState.intervals.indexOf(fall);
+                    if (idx > -1) gameState.intervals.splice(idx, 1);
+                    animateVirusWander(virus);
+                }
+            }, 16);
+        }
+
+        function animateVirusWander(virus) {
+            if (!isCurrentSession() || virus.dataset.eaten === 'true') return;
+            
+            const wander = addInterval(() => {
+                if (!isCurrentSession() || virus.dataset.captured === 'true' || virus.dataset.eaten === 'true') {
+                    clearInterval(wander);
+                    const idx = gameState.intervals.indexOf(wander);
+                    if (idx > -1) gameState.intervals.splice(idx, 1);
+                    return;
+                }
+                
+                const newX = Math.random() * (window.innerWidth - 150);
+                const newY = Math.random() * (window.innerHeight - 350) + 100;
+                
+                virus.style.transition = 'all 3s ease-in-out';
+                virus.style.left = newX + 'px';
+                virus.style.top = newY + 'px';
+            }, 3000);
+        }
+
+        function createAntibody() {
+            const gameArea = document.getElementById('gameArea');
+            const antibody = document.createElement('div');
+            antibody.className = 'antibody';
+            antibody.innerHTML = createAntibodySVG(60);
+            
+            const side = Math.floor(Math.random() * 4);
+            switch(side) {
+                case 0:
+                    antibody.style.left = '-60px';
+                    antibody.style.top = Math.random() * (window.innerHeight - 150) + 'px';
+                    break;
+                case 1:
+                    antibody.style.right = '-60px';
+                    antibody.style.top = Math.random() * (window.innerHeight - 150) + 'px';
+                    break;
+                case 2:
+                    antibody.style.bottom = '-60px';
+                    antibody.style.left = Math.random() * (window.innerWidth - 100) + 'px';
+                    break;
+                case 3:
+                    antibody.style.top = '-60px';
+                    antibody.style.left = Math.random() * (window.innerWidth - 100) + 'px';
+                    break;
+            }
+            
+            gameArea.appendChild(antibody);
+            gameState.antibodies.push(antibody);
+            
+            return antibody;
+        }
+
+        function createMacrophage() {
+            const gameArea = document.getElementById('gameArea');
+            const macrophage = document.createElement('div');
+            macrophage.className = 'macrophage';
+            macrophage.innerHTML = createMacrophageSVG(90);
+            macrophage.style.bottom = '-100px';
+            macrophage.style.left = (window.innerWidth / 2 - 45) + 'px';
+            
+            gameArea.appendChild(macrophage);
+            gameState.macrophages.push(macrophage);
+            
+            addTimeout(() => {
+                macrophage.style.bottom = '50px';
+            }, 100);
+            
+            return macrophage;
+        }
+
+        function markVirusWithAntigen(virus) {
+            if (virus.dataset.marked === 'true') return;
+            
+            virus.dataset.marked = 'true';
+            virus.classList.add('shake');
+            
+            const antigen = document.createElement('div');
+            antigen.innerHTML = createAntigenMarker(35);
+            antigen.style.position = 'absolute';
+            antigen.style.top = '-20px';
+            antigen.style.right = '-10px';
+            antigen.style.zIndex = '10';
+            virus.appendChild(antigen);
+            
+            gameState.antigens.push(antigen);
+            
+            showInfoBubble(virus, '发现抗原！💡');
+            
+            if (gameState.currentStage < 1) {
+                updateStage(1);
+            }
+        }
+
+        function sendAntibodyToVirus(virus) {
+            if (virus.dataset.captured === 'true' || virus.dataset.eaten === 'true') return;
+            
+            const antibody = createAntibody();
+            
+            addTimeout(() => {
+                if (!isCurrentSession() || !document.body.contains(virus) || virus.dataset.eaten === 'true') {
+                    antibody.remove();
+                    return;
+                }
+                const virusRect = virus.getBoundingClientRect();
+                antibody.style.left = (virusRect.left - 30) + 'px';
+                antibody.style.top = (virusRect.top + 20) + 'px';
+                
+                addTimeout(() => {
+                    if (document.body.contains(virus) && virus.dataset.captured === 'false' && virus.dataset.eaten === 'false') {
+                        captureVirus(virus);
+                    }
+                    antibody.remove();
+                }, 1000);
+            }, 300);
+            
+            if (gameState.currentStage < 2) {
+                updateStage(2);
+            }
+        }
+
+        function captureVirus(virus) {
+            if (virus.dataset.captured === 'true' || virus.dataset.eaten === 'true') return;
+            
+            virus.dataset.captured = 'true';
+            virus.classList.remove('shake');
+            virus.style.filter = 'grayscale(50%) brightness(0.8)';
+            
+            createParticles(virus, '#fdcb6e', 8);
+            
+            showInfoBubble(virus, '病毒被抓住了！🎯');
+            
+            if (gameState.currentStage < 3) {
+                updateStage(3);
+            }
+        }
+
+        function getOrCreateMacrophage() {
+            if (gameState.macrophages.length > 0) {
+                return gameState.macrophages[0];
+            }
+            return createMacrophage();
+        }
+
+        function sendMacrophageToEat(virus) {
+            if (virus.dataset.eaten === 'true') return;
+            
+            const macrophage = getOrCreateMacrophage();
+            const virusRect = virus.getBoundingClientRect();
+            
+            addTimeout(() => {
+                if (!isCurrentSession() || !document.body.contains(virus) || virus.dataset.eaten === 'true') return;
+                
+                const currentRect = virus.getBoundingClientRect();
+                macrophage.style.left = (currentRect.left - 10) + 'px';
+                macrophage.style.top = (currentRect.top - 10) + 'px';
+                
+                addTimeout(() => {
+                    if (document.body.contains(virus) && virus.dataset.eaten === 'false') {
+                        eatVirus(virus, macrophage);
+                    }
+                }, 1200);
+            }, 500);
+            
+            if (gameState.currentStage < 3) {
+                updateStage(3);
+            }
+        }
+
+        function eatVirus(virus, macrophage) {
+            if (virus.dataset.eaten === 'true') return;
+            
+            virus.dataset.eaten = 'true';
+            virus.style.transition = 'all 0.5s ease';
+            virus.style.transform = 'scale(0)';
+            virus.style.opacity = '0';
+            
+            createParticles(macrophage, '#00cec9', 12);
+            
+            showInfoBubble(macrophage, '啊呜~ 吃掉了！😋');
+            
+            addTimeout(() => {
+                virus.remove();
+                gameState.killCount++;
+                updateStats();
+                checkVictory();
+            }, 500);
+        }
+
+        function checkVictory() {
+            const aliveViruses = gameState.viruses.filter(v => 
+                document.body.contains(v) && v.dataset.eaten === 'false'
+            );
+            
+            if (aliveViruses.length === 0 && gameState.killCount > 0) {
+                victory();
+            }
+        }
+
+        function createParticles(element, color, count) {
+            const rect = element.getBoundingClientRect();
+            
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = (rect.left + rect.width / 2 + (Math.random() - 0.5) * 50) + 'px';
+                particle.style.top = (rect.top + rect.height / 2 + (Math.random() - 0.5) * 50) + 'px';
+                particle.style.width = '15px';
+                particle.style.height = '15px';
+                particle.style.borderRadius = '50%';
+                particle.style.background = color;
+                particle.style.animationDelay = (i * 0.1) + 's';
+                
+                document.getElementById('gameArea').appendChild(particle);
+                
+                addTimeout(() => particle.remove(), 1000);
+            }
+        }
+
+        function createSparkle(x, y) {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.innerHTML = '✨';
+            sparkle.style.left = x + 'px';
+            sparkle.style.top = y + 'px';
+            sparkle.style.fontSize = '30px';
+            document.getElementById('gameArea').appendChild(sparkle);
+            addTimeout(() => sparkle.remove(), 800);
+        }
+
+        function showInfoBubble(element, text) {
+            const rect = element.getBoundingClientRect();
+            const bubble = document.createElement('div');
+            bubble.className = 'info-bubble';
+            bubble.textContent = text;
+            bubble.style.left = (rect.left + rect.width / 2 - 60) + 'px';
+            bubble.style.top = (rect.top - 60) + 'px';
+            
+            document.getElementById('gameArea').appendChild(bubble);
+            
+            addTimeout(() => {
+                if (document.body.contains(bubble)) bubble.remove();
+            }, 2000);
+        }
+
+        function updateStage(stageIndex) {
+            gameState.currentStage = stageIndex;
+            const stage = stages[stageIndex];
+            document.getElementById('stageTitle').textContent = stage.title;
+            document.getElementById('stageDesc').textContent = stage.desc;
+        }
+
+        function updateStats() {
+            const aliveCount = gameState.viruses.filter(v => 
+                document.body.contains(v) && v.dataset.eaten === 'false'
+            ).length;
+            
+            document.getElementById('totalVirus').textContent = gameState.killCount + aliveCount;
+            document.getElementById('killCount').textContent = gameState.killCount;
+            document.getElementById('healthScore').textContent = Math.max(0, gameState.health);
+            document.getElementById('healthBar').style.width = Math.max(0, gameState.health) + '%';
+        }
+
+        function victory() {
+            updateStage(4);
+            
+            for (let i = 0; i < 30; i++) {
+                addTimeout(() => {
+                    createSparkle(
+                        Math.random() * window.innerWidth,
+                        Math.random() * window.innerHeight
+                    );
+                }, i * 100);
+            }
+            
+            gameState.isPlaying = false;
+        }
+
+        function startGame() {
+            resetGame();
+            gameState.isPlaying = true;
+            
+            let virusCount = 0;
+            const spawnInterval = addInterval(() => {
+                if (!isCurrentSession() || virusCount >= gameState.totalViruses) {
+                    clearInterval(spawnInterval);
+                    const idx = gameState.intervals.indexOf(spawnInterval);
+                    if (idx > -1) gameState.intervals.splice(idx, 1);
+                    return;
+                }
+                createVirus();
+                virusCount++;
+                updateStats();
+            }, 1500);
+            
+            addTimeout(() => {
+                if (isCurrentSession()) {
+                    startImmuneResponse();
+                }
+            }, 4000);
+        }
+
+        function startImmuneResponse() {
+            const markInterval = addInterval(() => {
+                if (!isCurrentSession()) {
+                    clearInterval(markInterval);
+                    const idx = gameState.intervals.indexOf(markInterval);
+                    if (idx > -1) gameState.intervals.splice(idx, 1);
+                    return;
+                }
+                
+                const aliveViruses = gameState.viruses.filter(v => 
+                    document.body.contains(v) && 
+                    v.dataset.marked === 'false' && 
+                    v.dataset.captured === 'false' &&
+                    v.dataset.eaten === 'false'
+                );
+                
+                if (aliveViruses.length > 0) {
+                    const virus = aliveViruses[0];
+                    markVirusWithAntigen(virus);
+                    
+                    addTimeout(() => {
+                        if (!isCurrentSession() || !document.body.contains(virus) || virus.dataset.eaten === 'true') return;
+                        
+                        if (virus.dataset.captured === 'false') {
+                            sendAntibodyToVirus(virus);
+                        }
+                        
+                        addTimeout(() => {
+                            if (!isCurrentSession() || !document.body.contains(virus) || virus.dataset.eaten === 'true') return;
+                            
+                            if (virus.dataset.captured === 'true') {
+                                sendMacrophageToEat(virus);
+                            }
+                        }, 1500);
+                    }, 1000);
+                }
+            }, 2500);
+        }
+
+        function autoPlay() {
+            gameState.isAuto = true;
+            startGame();
+        }
+
+        function resetGame() {
+            gameState.isPlaying = false;
+            
+            clearAllTimers();
+            
+            gameState.viruses.forEach(v => {
+                if (document.body.contains(v)) v.remove();
+            });
+            gameState.antibodies.forEach(a => {
+                if (document.body.contains(a)) a.remove();
+            });
+            gameState.macrophages.forEach(m => {
+                if (document.body.contains(m)) m.remove();
+            });
+            
+            const gameArea = document.getElementById('gameArea');
+            const particles = gameArea.querySelectorAll('.particle, .info-bubble, .sparkle');
+            particles.forEach(p => p.remove());
+            
+            gameState.viruses = [];
+            gameState.antibodies = [];
+            gameState.macrophages = [];
+            gameState.antigens = [];
+            gameState.isAuto = false;
+            gameState.currentStage = 0;
+            gameState.health = 100;
+            gameState.killCount = 0;
+            
+            document.getElementById('exitPath').style.display = 'none';
+            
+            updateStage(0);
+            updateStats();
+        }
+
+        function init() {
+            createCellBackgrounds();
+            updateStats();
+            
+            document.getElementById('startBtn').addEventListener('click', startGame);
+            document.getElementById('resetBtn').addEventListener('click', resetGame);
+            document.getElementById('autoBtn').addEventListener('click', autoPlay);
+        }
+
+        window.addEventListener('load', init);
+        window.addEventListener('resize', resetGame);
+    </script>
+</body>
+</html>
