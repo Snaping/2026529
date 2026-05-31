@@ -18,7 +18,6 @@ export function InfoPanel() {
   };
 
   const formatEnergy = (energy: number): string => {
-    if (energy >= 1e15) return `${(energy / 1e15).toFixed(2)} PJ`;
     if (energy >= 1e12) return `${(energy / 1e12).toFixed(2)} TJ`;
     if (energy >= 1e9) return `${(energy / 1e9).toFixed(2)} GJ`;
     if (energy >= 1e6) return `${(energy / 1e6).toFixed(2)} MJ`;
@@ -58,7 +57,7 @@ export function InfoPanel() {
           <div className="mt-2 h-2 bg-slate-700 rounded-full overflow-hidden">
             <div
               className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-300"
-              style={{ width: `${Math.min((maxWaveHeight / 20) * 100, 100)}%` }}
+              style={{ width: `${Math.min((maxWaveHeight / 10) * 100, 100)}%` }}
             />
           </div>
         </div>
@@ -66,7 +65,7 @@ export function InfoPanel() {
         <div className="bg-slate-800/50 rounded-lg p-3">
           <div className="flex items-center gap-2 text-slate-400 text-sm mb-2">
             <Gauge size={14} />
-            波动能量
+            系统总能量
           </div>
           <div className="text-xl font-mono font-bold text-yellow-400">
             {formatEnergy(totalEnergy)}
@@ -122,7 +121,7 @@ export function InfoPanel() {
           <p>💡 操作提示：</p>
           <p>• 拖拽旋转视角，滚轮缩放</p>
           <p>• 点击"触发海底地震"产生海啸</p>
-          <p>• 调节参数后点击地震按钮生效</p>
+          <p>• 开启能量场查看能量分布</p>
         </div>
       </div>
     </div>

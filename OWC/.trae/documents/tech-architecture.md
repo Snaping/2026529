@@ -1,110 +1,97 @@
 ## 1. 架构设计
 
 ```mermaid
-flowchart TB
-    subgraph "前端层"
-        A["React 应用"]
-        B["Canvas 动画引擎"]
-        C["Zustand 状态管理"]
-    end
-    subgraph "渲染层"
-        D["海洋波浪渲染"]
-        E["OWC 气室结构渲染"]
-        F["空气粒子系统"]
-        G["涡轮旋转渲染"]
-        H["HUD 数据覆盖层"]
-    end
-    A --> B
-    A --> C
-    B --> D
-    B --> E
-    B --> F
-    B --> G
-    B --> H
-    C --> B
+flowchart TD
+    "React App" --> "Home 页面"
+    "Home 页面" --> "OWCSimulation 组件"
+    "OWCSimulation 组件" --> "Canvas 动画引擎"
+    "OWCSimulation 组件" --> "参数控制面板"
+    "OWCSimulation 组件" --> "原理说明面板"
+    "OWCSimulation 组件" --> "能量指标面板"
+    "Canvas 动画引擎" --> "WaveRenderer 波浪渲染"
+    "Canvas 动画引擎" --> "ChamberRenderer 气室渲染"
+    "Canvas 动画引擎" --> "AirflowRenderer 气流渲染"
+    "Canvas 动画引擎" --> "TurbineRenderer 涡轮渲染"
+    "Canvas 动画引擎" --> "LabelRenderer 标注渲染"
+    "参数控制面板" --> "Zustand Store"
+    "Zustand Store" --> "Canvas 动画引擎"
 ```
 
 ## 2. 技术说明
 
-- **前端**：React@18 + TypeScript + TailwindCSS@3 + Vite
-- **初始化工具**：vite-init（react-ts 模板）
-- **后端**：无（纯前端项目）
-- **动画引擎**：原生 Canvas 2D API + requestAnimationFrame
-- **状态管理**：Zustand（管理波浪参数、播放状态、实时数据）
-- **字体**：Orbitron（标题）+ Noto Sans SC（中文正文）
+- 前端：React@18 + TypeScript + Tailwind CSS@3 + Vite
+- 状态管理：Zustand（管理模拟参数与动画状态）
+- 动画：HTML5 Canvas 2D API + requestAnimationFrame
+- 初始化工具：已有 Vite 项目脚手架，无需重新初始化
+- 后端：无（纯前端项目）
+- 数据库：无
 
 ## 3. 路由定义
 
 | 路由 | 用途 |
 |------|------|
-| / | 主页面 - OWC 波浪能转换器模拟动画 |
+| / | 主页面，包含 OWC 模拟动画与交互控制 |
 
-## 4. 组件架构
+## 4. API 定义
 
-```mermaid
-flowchart TB
-    App["App"] --> SimPage["SimulationPage"]
-    SimPage --> CanvasArea["CanvasArea - 核心动画画布"]
-    SimPage --> SidePanel["SidePanel - 右侧面板"]
-    SidePanel --> ControlPanel["ControlPanel - 交互控制"]
-    SidePanel --> PrinciplePanel["PrinciplePanel - 原理说明"]
-    SidePanel --> Dashboard["Dashboard - 数据仪表盘"]
-    CanvasArea --> WaveRenderer["WaveRenderer - 海浪渲染"]
-    CanvasArea --> ChamberRenderer["ChamberRenderer - 气室结构"]
-    CanvasArea --> ParticleSystem["ParticleSystem - 空气粒子"]
-    CanvasArea --> TurbineRenderer["TurbineRenderer - 涡轮渲染"]
+无后端 API，所有数据均为前端模拟计算。
+
+## 5. 组件架构
+
+### 5.1 组件层级
+
+```
+App
+  └── Home
+        └── OWCSimulation（主容器）
+              ├── SimulationCanvas（Canvas 动画核心）
+              │     ├── 波浪渲染层
+              │     ├── 气室结构渲染层
+              │     ├── 水柱振荡渲染层
+              │     ├── 气流粒子渲染层
+              │     ├── 涡轮渲染层
+              │     └── 标注渲染层
+              ├── ControlPanel（参数控制）
+              ├── PrinciplePanel（原理说明）
+              └── EnergyIndicator（能量指标）
 ```
 
-## 5. 核心数据模型
-
-### 5.1 Zustand Store 定义
+### 5.2 Zustand Store 设计
 
 ```typescript
-interface SimulationState {
-  isPlaying: boolean;
-  waveAmplitude: number;      // 波幅 0.5-3.0
-  waveFrequency: number;      // 频率 0.3-2.0 Hz
-  speedMultiplier: number;    // 速度倍率 0.5-3.0
-  time: number;               // 模拟时间
-  waterColumnDisplacement: number;  // 水柱位移
-  chamberPressure: number;          // 气室压力
-  turbineRPM: number;               // 涡轮转速
-  instantPower: number;             // 瞬时功率
-  currentPhase: 'crest' | 'rising' | 'trough' | 'falling';  // 当前阶段
+interface OWCStore {
+  waveHeight: number;       // 波高 0.5-3.0 m
+  waveFrequency: number;    // 波频 0.1-1.0 Hz
+  chamberWidth: number;     // 气室宽度
+  chamberHeight: number;    // 气室高度
+  isPlaying: boolean;       // 动画播放/暂停
+  currentPhase: 'compression' | 'expansion';  // 当前阶段
+  turbineRPM: number;       // 涡轮转速
+  powerOutput: number;      // 功率输出 kW
+  setWaveHeight: (v: number) => void;
+  setWaveFrequency: (v: number) => void;
+  setChamberWidth: (v: number) => void;
+  setChamberHeight: (v: number) => void;
+  togglePlay: () => void;
 }
 ```
 
-### 5.2 物理模型
+### 5.3 Canvas 渲染流程
 
-- **波浪模型**：多正弦波叠加 `y = Σ Aᵢ·sin(ωᵢ·t + φᵢ)`
-- **水柱位移**：与波面高度在气室开口处成正比
-- **气室压力**：`ΔP ∝ -dV/dt`（体积变化率，即水柱速度）
-- **涡轮转速**：与气流速度成正比，威尔斯涡轮特性为始终同向旋转
-- **功率输出**：`P ∝ ω·|ΔP|`
+每一帧（requestAnimationFrame）：
+1. 清空画布
+2. 计算当前时间对应的波浪位置（正弦函数叠加）
+3. 绘制海底与海水背景
+4. 绘制 OWC 气室结构（混凝土壁、开口）
+5. 计算气室内水柱位置（受波浪驱动）
+6. 绘制气室内水柱
+7. 根据水柱运动方向计算气流方向与速度
+8. 绘制气流粒子（上排气/下吸气）
+9. 绘制 Wells 涡轮（根据气流速度旋转）
+10. 绘制发电机与电力输出指示
+11. 绘制标注文字与箭头
+12. 更新 Zustand store 中的实时数据
 
-## 6. 文件结构
+## 6. 数据模型
 
-```
-src/
-├── components/
-│   ├── CanvasArea.tsx          # 核心动画画布容器
-│   ├── ControlPanel.tsx        # 交互控制面板
-│   ├── PrinciplePanel.tsx      # 原理说明面板
-│   ├── Dashboard.tsx           # 数据仪表盘
-│   └── SidePanel.tsx           # 右侧面板容器
-├── hooks/
-│   └── useSimulation.ts        # 模拟动画循环 Hook
-├── renderers/
-│   ├── waveRenderer.ts         # 海浪渲染器
-│   ├── chamberRenderer.ts      # 气室结构渲染器
-│   ├── particleSystem.ts       # 空气粒子系统
-│   └── turbineRenderer.ts      # 涡轮渲染器
-├── store/
-│   └── useSimulationStore.ts   # Zustand 状态管理
-├── pages/
-│   └── SimulationPage.tsx      # 模拟主页面
-├── utils/
-│   └── physics.ts              # 物理计算工具
-├── App.tsx
-└── main.tsx
-```
+无需数据库，所有计算参数通过 Zustand store 在前端维护。

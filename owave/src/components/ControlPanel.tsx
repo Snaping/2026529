@@ -1,11 +1,7 @@
 import { Play, Pause, RotateCcw, Zap, Eye, EyeOff, Grid3X3 } from 'lucide-react';
 import { useSimulationStore } from '../store/simulationStore';
 
-interface ControlPanelProps {
-  onReset: () => void;
-}
-
-export function ControlPanel({ onReset }: ControlPanelProps) {
+export function ControlPanel() {
   const {
     isPaused,
     showEnergyOverlay,
@@ -20,10 +16,15 @@ export function ControlPanel({ onReset }: ControlPanelProps) {
     updateParams,
     updateEarthquakeParams,
     triggerEarthquake,
+    reset,
   } = useSimulationStore();
 
+  const handleReset = () => {
+    reset();
+  };
+
   return (
-    <div className="absolute right-4 top-4 w-80 bg-slate-900/80 backdrop-blur-md rounded-xl p-4 text-white shadow-2xl border border-slate-700/50 max-h-[calc(100vh-32px)] overflow-y-auto">
+    <div className="absolute right-4 top-4 w-80 bg-slate-900/80 backdrop-blur-md rounded-xl p-4 text-white shadow-2xl border border-slate-700/50">
       <h2 className="text-lg font-bold mb-4 text-cyan-400 flex items-center gap-2">
         <span className="text-2xl">🌊</span>
         海啸模拟控制台
@@ -38,7 +39,7 @@ export function ControlPanel({ onReset }: ControlPanelProps) {
           {isPaused ? '继续' : '暂停'}
         </button>
         <button
-          onClick={onReset}
+          onClick={handleReset}
           className="p-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition-colors"
           title="重置模拟"
         >

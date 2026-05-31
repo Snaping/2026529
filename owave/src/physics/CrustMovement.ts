@@ -13,7 +13,7 @@ export class CrustMovementSimulator {
   }
 
   public startEarthquake(params: EarthquakeParams): void {
-    this.currentEarthquake = { ...params };
+    this.currentEarthquake = params;
     this.elapsedTime = 0;
     this.isActive = true;
     this.displacement.fill(0);
@@ -42,10 +42,7 @@ export class CrustMovementSimulator {
     const progress = this.elapsedTime / duration;
 
     const envelope = Math.sin(Math.PI * progress);
-
-    const maxDisplacement = (magnitude - 5) * 2.0;
-
-    this.displacement.fill(0);
+    const maxDisplacement = (magnitude - 5) * 2.5;
 
     for (let y = 0; y < this.gridSize; y++) {
       for (let x = 0; x < this.gridSize; x++) {
@@ -53,11 +50,11 @@ export class CrustMovementSimulator {
         const dy = y - epicenterY;
         const distance = Math.sqrt(dx * dx + dy * dy);
 
-        if (distance < radius * 1.5) {
-          const r = distance / radius;
-          const gaussian = Math.exp(-(r * r) * 2);
-          const displacement = maxDisplacement * envelope * gaussian;
-
+        if (distance < radius) {
+          const falloff = 1 - distance / radius;
+          const gaussian = Math.exp(-(distance * distance) / (radius * radius * 0.3));
+          const displacement = maxDisplacement * envelope * gaussian * falloff;
+          
           const idx = y * this.gridSize + x;
           this.displacement[idx] = displacement;
         }

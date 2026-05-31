@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>麦格克效应 - 跨模态知觉模拟</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧠 麦格克效应</h1>
+            <p class="subtitle">跨模态知觉的奇妙世界</p>
+        </header>
+
+        <div class="main-content">
+            <div class="animation-section">
+                <div class="face-container">
+                    <div class="face">
+                        <div class="eyes">
+                            <div class="eye left"></div>
+                            <div class="eye right"></div>
+                        </div>
+                        <div class="mouth" id="mouth"></div>
+                    </div>
+                    <div class="sound-wave" id="soundWave"></div>
+                </div>
+
+                <div class="perception-display">
+                    <p class="label">你听到的是：</p>
+                    <div class="perception-text" id="perceptionText">?</div>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <div class="control-group">
+                    <label>👂 听觉输入</label>
+                    <div class="button-group">
+                        <button class="audio-btn" data-audio="ba">/ba/ 音</button>
+                        <button class="audio-btn" data-audio="ga">/ga/ 音</button>
+                        <button class="audio-btn" data-audio="da">/da/ 音</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>👁️ 视觉输入</label>
+                    <div class="button-group">
+                        <button class="visual-btn" data-visual="ba">/ba/ 口型</button>
+                        <button class="visual-btn" data-visual="ga">/ga/ 口型</button>
+                        <button class="visual-btn" data-visual="da">/da/ 口型</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <button class="play-btn" id="playBtn">▶ 播放动画</button>
+                    <button class="reset-btn" id="resetBtn">🔄 重置</button>
+                </div>
+
+                <div class="notification" id="notification" style="display:none;"></div>
+
+                <div class="result-card" id="resultCard" style="display: none;">
+                    <h3>🧪 实验结果</h3>
+                    <div class="result-row">
+                        <span>听觉输入：</span>
+                        <span class="result-value" id="audioResult">-</span>
+                    </div>
+                    <div class="result-row">
+                        <span>视觉输入：</span>
+                        <span class="result-value" id="visualResult">-</span>
+                    </div>
+                    <div class="result-row highlight">
+                        <span>感知结果：</span>
+                        <span class="result-value" id="fusionResult">-</span>
+                    </div>
+                    <p class="explanation" id="explanationText"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <button class="detail-toggle" id="detailToggle">
+                <span id="detailToggleText">📚 展开科学原理</span>
+                <span class="arrow" id="arrow">▼</span>
+            </button>
+            
+            <div class="detail-content" id="detailContent">
+                <div class="detail-grid">
+                    <div class="detail-card">
+                        <h3>🔬 什么是麦格克效应？</h3>
+                        <p>麦格克效应（McGurk Effect）是1976年由心理学家Harry McGurk发现的一种跨模态知觉现象。当听觉信息与视觉信息不一致时，大脑会尝试融合这两种信息，产生一种全新的、与两者都不同的感知。</p>
+                    </div>
+                    
+                    <div class="detail-card">
+                        <h3>🎯 经典实验</h3>
+                        <p>最经典的麦格克效应实验：</p>
+                        <ul>
+                            <li><strong>听觉输入</strong>：重复播放 /ba/ 音</li>
+                            <li><strong>视觉输入</strong>：播放发 /ga/ 音的口型视频</li>
+                            <li><strong>感知结果</strong>：大多数人会听到 /da/ 音</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="detail-card">
+                        <h3>🧠 大脑机制</h3>
+                        <p>这种效应发生在大脑的<strong>颞上沟（STS）</strong>区域，这是听觉和视觉信息整合的关键区域。大脑会自动将口型运动与声音进行匹配，当两者冲突时会产生"折中"的感知结果。</p>
+                    </div>
+                    
+                    <div class="detail-card">
+                        <h3>💡 实际意义</h3>
+                        <ul>
+                            <li>说明我们的感知不是单一感官的简单相加</li>
+                            <li>展示了大脑如何高效整合多源信息</li>
+                            <li>对语音识别、助听器设计有重要启示</li>
+                            <li>解释了为什么看着对方的脸更容易听懂说话</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="detail-card">
+                        <h3>🎮 自己试试</h3>
+                        <ol>
+                            <li>选择不同的听觉输入和视觉输入组合</li>
+                            <li>点击播放，观察感知结果的变化</li>
+                            <li>特别注意听觉/视觉不一致的组合</li>
+                            <li>闭上眼睛只听声音，再睁开眼睛对比</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="detail-card">
+                        <h3>📊 有趣的发现</h3>
+                        <ul>
+                            <li>婴幼儿也表现出麦格克效应</li>
+                            <li>盲人不会体验到这种效应</li>
+                            <li>熟悉的语言中效应更明显</li>
+                            <li>注意力分散时效应会减弱</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>🧪 认知科学可视化 | 探索感知的奥秘</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

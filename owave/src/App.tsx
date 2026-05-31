@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect } from 'react';
 import { OceanScene, useSimulationEngine } from './components/OceanScene';
 import { ControlPanel } from './components/ControlPanel';
 import { InfoPanel } from './components/InfoPanel';
@@ -6,37 +6,26 @@ import { useSimulationStore } from './store/simulationStore';
 
 function App() {
   const { solver, crustSimulator } = useSimulationEngine();
-  const { triggerEarthquake, reset: storeReset } = useSimulationStore();
-  const [resetRequest, setResetRequest] = useState(false);
+  const { triggerEarthquake, reset } = useSimulationStore();
 
   useEffect(() => {
     const timer = setTimeout(() => {
       triggerEarthquake();
-    }, 1500);
+    }, 1000);
+
     return () => clearTimeout(timer);
   }, [triggerEarthquake]);
 
-  const handleResetHandled = useCallback(() => {
-    setResetRequest(false);
-    storeReset();
-    setTimeout(() => {
-      triggerEarthquake();
-    }, 500);
-  }, [storeReset, triggerEarthquake]);
-
   const handleReset = () => {
-    setResetRequest(true);
+    solver.reset();
+    crustSimulator.reset();
+    reset();
   };
 
   return (
     <div className="w-full h-screen bg-slate-950 relative overflow-hidden">
       <div className="absolute inset-0">
-        <OceanScene
-          solver={solver}
-          crustSimulator={crustSimulator}
-          resetRequest={resetRequest}
-          onResetHandled={handleResetHandled}
-        />
+        <OceanScene solver={solver} crustSimulator={crustSimulator} />
       </div>
 
       <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10">
@@ -54,7 +43,7 @@ function App() {
       </div>
 
       <InfoPanel />
-      <ControlPanel onReset={handleReset} />
+      <ControlPanel />
 
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10">
         <div className="bg-slate-900/60 backdrop-blur-sm rounded-lg px-4 py-2 text-xs text-slate-400 border border-slate-700/30">
@@ -64,6 +53,13 @@ function App() {
           <span className="text-yellow-400"> 能量传递可视化</span>
         </div>
       </div>
+
+      <button
+        onClick={handleReset}
+        className="absolute bottom-4 right-4 z-10 bg-slate-800/80 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-sm transition-colors border border-slate-600/50 backdrop-blur-sm"
+      >
+        重置模拟
+      </button>
     </div>
   );
 }

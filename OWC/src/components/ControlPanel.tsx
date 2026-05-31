@@ -1,86 +1,136 @@
-import { useSimulationStore } from '@/store/useSimulationStore'
-import { Play, Pause, RotateCcw } from 'lucide-react'
+import { Play, Pause, RotateCcw, Waves, Timer, MoveVertical, MoveHorizontal } from 'lucide-react'
+import useOWCStore from '@/store/owcStore'
+
+interface SliderProps {
+  label: string
+  value: number
+  min: number
+  max: number
+  step: number
+  unit: string
+  icon: React.ReactNode
+  onChange: (v: number) => void
+}
+
+function Slider({ label, value, min, max, step, unit, icon, onChange }: SliderProps) {
+  return (
+    <div className="mb-4">
+      <div className="flex items-center justify-between mb-1.5">
+        <div className="flex items-center gap-1.5">
+          <span className="text-cyan-400/70">{icon}</span>
+          <span className="text-xs text-slate-300">{label}</span>
+        </div>
+        <span className="text-xs font-mono text-cyan-300">
+          {value.toFixed(step < 1 ? 1 : 0)} {unit}
+        </span>
+      </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(parseFloat(e.target.value))}
+        className="w-full h-1.5 rounded-full appearance-none cursor-pointer
+          bg-slate-700/60
+          [&::-webkit-slider-thumb]:appearance-none
+          [&::-webkit-slider-thumb]:w-3.5
+          [&::-webkit-slider-thumb]:h-3.5
+          [&::-webkit-slider-thumb]:rounded-full
+          [&::-webkit-slider-thumb]:bg-cyan-400
+          [&::-webkit-slider-thumb]:shadow-[0_0_8px_rgba(34,211,238,0.5)]
+          [&::-webkit-slider-thumb]:cursor-pointer
+          [&::-webkit-slider-thumb]:border-2
+          [&::-webkit-slider-thumb]:border-cyan-300"
+      />
+    </div>
+  )
+}
 
 export default function ControlPanel() {
   const {
-    isPlaying,
-    waveAmplitude,
+    waveHeight,
     waveFrequency,
-    speedMultiplier,
-    togglePlaying,
-    setWaveAmplitude,
+    chamberWidth,
+    chamberHeight,
+    isPlaying,
+    setWaveHeight,
     setWaveFrequency,
-    setSpeedMultiplier,
+    setChamberWidth,
+    setChamberHeight,
+    togglePlay,
     reset,
-  } = useSimulationStore()
+  } = useOWCStore()
 
   return (
-    <div className="bg-[#0D1F3C]/80 backdrop-blur-sm rounded-xl border border-white/10 p-4 space-y-4">
-      <h3 className="text-sm font-semibold text-white/80 tracking-wide uppercase">参数控制</h3>
+    <div className="rounded-xl border border-slate-700/50 bg-slate-900/70 backdrop-blur-sm p-4">
+      <h3 className="text-sm font-bold text-slate-200 mb-3 flex items-center gap-2">
+        <Waves size={14} className="text-cyan-400" />
+        参数控制
+      </h3>
 
-      <div className="space-y-3">
-        <div>
-          <div className="flex justify-between items-center mb-1.5">
-            <label className="text-xs text-white/60">波幅</label>
-            <span className="text-xs text-[#00E5A0] font-mono">{waveAmplitude.toFixed(1)}m</span>
-          </div>
-          <input
-            type="range"
-            min="0.5"
-            max="3.0"
-            step="0.1"
-            value={waveAmplitude}
-            onChange={(e) => setWaveAmplitude(parseFloat(e.target.value))}
-            className="w-full h-1.5 bg-white/10 rounded-full appearance-none cursor-pointer accent-[#00E5A0]"
-          />
-        </div>
+      <Slider
+        label="波高"
+        value={waveHeight}
+        min={0.5}
+        max={3.0}
+        step={0.1}
+        unit="m"
+        icon={<MoveVertical size={12} />}
+        onChange={setWaveHeight}
+      />
 
-        <div>
-          <div className="flex justify-between items-center mb-1.5">
-            <label className="text-xs text-white/60">频率</label>
-            <span className="text-xs text-[#00E5A0] font-mono">{waveFrequency.toFixed(1)}Hz</span>
-          </div>
-          <input
-            type="range"
-            min="0.3"
-            max="2.0"
-            step="0.1"
-            value={waveFrequency}
-            onChange={(e) => setWaveFrequency(parseFloat(e.target.value))}
-            className="w-full h-1.5 bg-white/10 rounded-full appearance-none cursor-pointer accent-[#1E90FF]"
-          />
-        </div>
+      <Slider
+        label="波频"
+        value={waveFrequency}
+        min={0.1}
+        max={1.0}
+        step={0.05}
+        unit="Hz"
+        icon={<Timer size={12} />}
+        onChange={setWaveFrequency}
+      />
 
-        <div>
-          <div className="flex justify-between items-center mb-1.5">
-            <label className="text-xs text-white/60">速度</label>
-            <span className="text-xs text-[#00E5A0] font-mono">{speedMultiplier.toFixed(1)}x</span>
-          </div>
-          <input
-            type="range"
-            min="0.5"
-            max="3.0"
-            step="0.1"
-            value={speedMultiplier}
-            onChange={(e) => setSpeedMultiplier(parseFloat(e.target.value))}
-            className="w-full h-1.5 bg-white/10 rounded-full appearance-none cursor-pointer accent-[#FFD700]"
-          />
-        </div>
-      </div>
+      <Slider
+        label="气室宽度"
+        value={chamberWidth}
+        min={80}
+        max={180}
+        step={5}
+        unit="px"
+        icon={<MoveHorizontal size={12} />}
+        onChange={setChamberWidth}
+      />
 
-      <div className="flex gap-2 pt-1">
+      <Slider
+        label="气室高度"
+        value={chamberHeight}
+        min={140}
+        max={260}
+        step={5}
+        unit="px"
+        icon={<MoveVertical size={12} />}
+        onChange={setChamberHeight}
+      />
+
+      <div className="flex gap-2 mt-4">
         <button
-          onClick={togglePlaying}
-          className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg bg-[#00E5A0]/15 hover:bg-[#00E5A0]/25 border border-[#00E5A0]/30 text-[#00E5A0] text-sm transition-all duration-200"
+          onClick={togglePlay}
+          className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg
+            bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-xs font-medium
+            hover:bg-cyan-500/30 transition-colors"
         >
-          {isPlaying ? <Pause size={14} /> : <Play size={14} />}
+          {isPlaying ? <Pause size={12} /> : <Play size={12} />}
           {isPlaying ? '暂停' : '播放'}
         </button>
         <button
           onClick={reset}
-          className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/60 text-sm transition-all duration-200"
+          className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg
+            bg-slate-700/40 border border-slate-600/30 text-slate-400 text-xs font-medium
+            hover:bg-slate-700/60 hover:text-slate-300 transition-colors"
         >
-          <RotateCcw size={14} />
+          <RotateCcw size={12} />
+          重置
         </button>
       </div>
     </div>

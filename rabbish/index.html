@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>垃圾填埋场渗滤液污染扩散模拟系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * { box-sizing: border-box; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+        @keyframes flow { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+        .animate-pulse-slow { animation: pulse 2s ease-in-out infinite; }
+        .river-flow { animation: flow 3s linear infinite; }
+        .info-card { backdrop-filter: blur(10px); background: rgba(255,255,255,0.95); }
+        .pollution-legend { background: linear-gradient(to right, #10b981, #84cc16, #eab308, #f97316, #ef4444, #7c3aed); }
+        .tab-active { border-bottom: 3px solid #3b82f6; color: #3b82f6; }
+        .view-active { background: #3b82f6 !important; color: white !important; }
+        .scrollbar-thin::-webkit-scrollbar { width: 6px; }
+        .scrollbar-thin::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 3px; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
+        .canvas-wrap { position: relative; background: #1a1a2e; border-radius: 12px; overflow: hidden; }
+        .canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-emerald-50 via-blue-50 to-cyan-50 min-h-screen">
+    <div class="container mx-auto px-4 py-6 max-w-7xl">
+        <header class="text-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">🏭 垃圾填埋场渗滤液污染扩散模拟系统</h1>
+            <p class="text-gray-600">地下水羽流扩散 · 河流污染 · 土地污染 · 时间衰减模拟</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <div class="lg:col-span-3 space-y-6">
+                <div class="info-card rounded-2xl shadow-xl p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold text-gray-800">🗺️ 污染扩散实时模拟</h2>
+                        <div class="flex gap-2 items-center">
+                            <div class="flex bg-gray-200 rounded-lg overflow-hidden mr-2">
+                                <button id="viewTopBtn" class="px-3 py-2 text-sm font-medium view-active transition">🔭 俯视</button>
+                                <button id="viewCrossBtn" class="px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-300 transition">✂️ 切面</button>
+                                <button id="viewBothBtn" class="px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-300 transition">📐 双视角</button>
+                            </div>
+                            <button id="playBtn" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition flex items-center gap-1">
+                                <span>▶</span> 开始
+                            </button>
+                            <button id="pauseBtn" class="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition flex items-center gap-1">
+                                <span>⏸</span> 暂停
+                            </button>
+                            <button id="resetBtn" class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition flex items-center gap-1">
+                                <span>🔄</span> 重置
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="canvasContainer" class="flex gap-4">
+                        <div id="topViewWrap" class="canvas-wrap flex-1" style="height:420px;">
+                            <canvas id="topCanvas"></canvas>
+                            <div class="absolute top-3 left-3 bg-black/60 backdrop-blur rounded-lg p-2 text-white text-xs">
+                                <div class="font-semibold mb-1">🔭 俯视图 - 地面污染扩散</div>
+                                <div class="opacity-70">鸟瞰视角 | 污染羽流平面分布</div>
+                            </div>
+                        </div>
+                        <div id="crossViewWrap" class="canvas-wrap flex-1 hidden" style="height:420px;">
+                            <canvas id="crossCanvas"></canvas>
+                            <div class="absolute top-3 left-3 bg-black/60 backdrop-blur rounded-lg p-2 text-white text-xs">
+                                <div class="font-semibold mb-1">✂️ 切面图 - 垂直剖面</div>
+                                <div class="opacity-70">A-A剖面 | 地下水层污染深度</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 flex items-center gap-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-gray-500">污染浓度:</span>
+                            <div class="pollution-legend w-40 h-3 rounded-full"></div>
+                        </div>
+                        <div class="flex items-center gap-1 text-xs text-gray-500">
+                            <span>清洁</span>
+                            <span>→</span>
+                            <span>轻度</span>
+                            <span>→</span>
+                            <span>中度</span>
+                            <span>→</span>
+                            <span>重度</span>
+                            <span>→</span>
+                            <span>严重</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-blue-50 rounded-lg p-4 text-center">
+                            <div class="text-2xl font-bold text-blue-600" id="dayCounter">0</div>
+                            <div class="text-sm text-gray-600">模拟天数</div>
+                        </div>
+                        <div class="bg-red-50 rounded-lg p-4 text-center">
+                            <div class="text-2xl font-bold text-red-600" id="pollutionArea">0</div>
+                            <div class="text-sm text-gray-600">污染面积 (m²)</div>
+                        </div>
+                        <div class="bg-amber-50 rounded-lg p-4 text-center">
+                            <div class="text-2xl font-bold text-amber-600" id="riverPollution">0%</div>
+                            <div class="text-sm text-gray-600">河流污染度</div>
+                        </div>
+                        <div class="bg-green-50 rounded-lg p-4 text-center">
+                            <div class="text-2xl font-bold text-green-600" id="decayRate">0%</div>
+                            <div class="text-sm text-gray-600">自然衰减率</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card rounded-2xl shadow-xl p-6">
+                    <div class="flex gap-4 mb-4 border-b">
+                        <button class="tab-btn pb-3 px-4 font-medium tab-active" data-tab="groundwater">💧 地下水污染</button>
+                        <button class="tab-btn pb-3 px-4 font-medium text-gray-500 hover:text-gray-700" data-tab="river">🌊 河流污染</button>
+                        <button class="tab-btn pb-3 px-4 font-medium text-gray-500 hover:text-gray-700" data-tab="soil">🌱 土地污染</button>
+                        <button class="tab-btn pb-3 px-4 font-medium text-gray-500 hover:text-gray-700" data-tab="decay">⏳ 衰减模型</button>
+                    </div>
+                    <div id="tabContent" class="h-64 overflow-y-auto scrollbar-thin">
+                        <div id="groundwater-tab" class="tab-content">
+                            <h3 class="text-lg font-bold text-gray-800 mb-3">地下水羽流扩散模型</h3>
+                            <div class="space-y-3 text-gray-700">
+                                <div class="bg-blue-50 p-4 rounded-lg">
+                                    <h4 class="font-semibold text-blue-800 mb-2">📐 对流-弥散方程 (ADE)</h4>
+                                    <p class="text-sm mb-2">地下水污染物迁移的基本控制方程：</p>
+                                    <div class="bg-white p-3 rounded font-mono text-center text-blue-700">∂C/∂t = D∇²C - v∇C - λC</div>
+                                    <p class="text-xs mt-2 text-gray-600">D=弥散系数, v=地下水流速, λ=衰减系数</p>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="bg-gray-50 p-3 rounded-lg">
+                                        <div class="font-semibold text-gray-800">弥散系数 (D)</div>
+                                        <div class="text-2xl font-bold text-blue-600">1.5 m²/d</div>
+                                        <div class="text-xs text-gray-500">横向: 0.3 m²/d</div>
+                                    </div>
+                                    <div class="bg-gray-50 p-3 rounded-lg">
+                                        <div class="font-semibold text-gray-800">地下水流速</div>
+                                        <div class="text-2xl font-bold text-blue-600">0.2 m/d</div>
+                                        <div class="text-xs text-gray-500">流向: 东南方向</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="river-tab" class="tab-content hidden">
+                            <h3 class="text-lg font-bold text-gray-800 mb-3">河流水质模型</h3>
+                            <div class="space-y-3 text-gray-700">
+                                <div class="bg-cyan-50 p-4 rounded-lg">
+                                    <h4 class="font-semibold text-cyan-800 mb-2">🌊 Streeter-Phelps 方程</h4>
+                                    <div class="bg-white p-3 rounded font-mono text-center text-cyan-700">DO = DOs - (DOs - DO₀)e^(-k₁t) + (L₀k₁/(k₂-k₁))(e^(-k₁t) - e^(-k₂t))</div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-3">
+                                    <div class="bg-gray-50 p-3 rounded-lg text-center">
+                                        <div class="text-sm font-semibold text-gray-700">河流流速</div>
+                                        <div class="text-xl font-bold text-cyan-600">0.8 m/s</div>
+                                    </div>
+                                    <div class="bg-gray-50 p-3 rounded-lg text-center">
+                                        <div class="text-sm font-semibold text-gray-700">复氧系数</div>
+                                        <div class="text-xl font-bold text-cyan-600">0.4 d⁻¹</div>
+                                    </div>
+                                    <div class="bg-gray-50 p-3 rounded-lg text-center">
+                                        <div class="text-sm font-semibold text-gray-700">耗氧系数</div>
+                                        <div class="text-xl font-bold text-cyan-600">0.3 d⁻¹</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="soil-tab" class="tab-content hidden">
+                            <h3 class="text-lg font-bold text-gray-800 mb-3">土壤污染迁移模型</h3>
+                            <div class="space-y-3 text-gray-700">
+                                <div class="bg-amber-50 p-4 rounded-lg">
+                                    <h4 class="font-semibold text-amber-800 mb-2">🏔️ 溶质运移方程</h4>
+                                    <div class="bg-white p-3 rounded font-mono text-center text-amber-700">R∂C/∂t = D∂²C/∂z² - v∂C/∂z - μC</div>
+                                    <p class="text-xs mt-2 text-gray-600">R=阻滞因子, μ=降解速率</p>
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="bg-gray-50 p-3 rounded-lg">
+                                        <div class="font-semibold text-gray-800">土壤渗透系数</div>
+                                        <div class="text-2xl font-bold text-amber-600">10⁻⁶ m/s</div>
+                                    </div>
+                                    <div class="bg-gray-50 p-3 rounded-lg">
+                                        <div class="font-semibold text-gray-800">有机质含量</div>
+                                        <div class="text-2xl font-bold text-amber-600">2.5%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="decay-tab" class="tab-content hidden">
+                            <h3 class="text-lg font-bold text-gray-800 mb-3">污染物自然衰减模型</h3>
+                            <div class="space-y-3 text-gray-700">
+                                <div class="bg-purple-50 p-4 rounded-lg">
+                                    <h4 class="font-semibold text-purple-800 mb-2">⚗️ 一级动力学衰减</h4>
+                                    <div class="bg-white p-3 rounded font-mono text-center text-purple-700">C(t) = C₀ × e^(-λt)</div>
+                                    <p class="text-xs mt-2 text-gray-600">C₀=初始浓度, λ=一级衰减速率常数</p>
+                                </div>
+                                <div class="grid grid-cols-4 gap-2">
+                                    <div class="bg-gray-50 p-2 rounded-lg text-center">
+                                        <div class="text-xs font-semibold text-gray-700">COD</div>
+                                        <div class="text-lg font-bold text-purple-600">0.02 d⁻¹</div>
+                                    </div>
+                                    <div class="bg-gray-50 p-2 rounded-lg text-center">
+                                        <div class="text-xs font-semibold text-gray-700">氨氮</div>
+                                        <div class="text-lg font-bold text-purple-600">0.015 d⁻¹</div>
+                                    </div>
+                                    <div class="bg-gray-50 p-2 rounded-lg text-center">
+                                        <div class="text-xs font-semibold text-gray-700">硝酸盐</div>
+                                        <div class="text-lg font-bold text-purple-600">0.008 d⁻¹</div>
+                                    </div>
+                                    <div class="bg-gray-50 p-2 rounded-lg text-center">
+                                        <div class="text-xs font-semibold text-gray-700">重金属</div>
+                                        <div class="text-lg font-bold text-purple-600">0.001 d⁻¹</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="info-card rounded-2xl shadow-xl p-6">
+                    <h2 class="text-lg font-bold text-gray-800 mb-4">⚙️ 模拟参数控制</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">渗滤液泄漏速率 <span class="float-right text-blue-600" id="leakRateValue">50</span> m³/d</label>
+                            <input type="range" id="leakRate" min="10" max="200" value="50" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">污染物初始浓度 <span class="float-right text-blue-600" id="initialConcValue">1000</span> mg/L</label>
+                            <input type="range" id="initialConc" min="100" max="5000" value="1000" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">地下水渗透系数 <span class="float-right text-blue-600" id="permValue">1.0</span> ×10⁻⁴ m/s</label>
+                            <input type="range" id="permeability" min="1" max="50" value="10" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">自然衰减强度 <span class="float-right text-blue-600" id="decayValue">50</span>%</label>
+                            <input type="range" id="decayStrength" min="0" max="100" value="50" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">模拟速度 <span class="float-right text-blue-600" id="speedValue">1x</span></label>
+                            <input type="range" id="simSpeed" min="1" max="10" value="1" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        <div class="pt-4 border-t">
+                            <h3 class="font-semibold text-gray-800 mb-3">污染物类型</h3>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-2"><input type="checkbox" id="codCheck" checked class="w-4 h-4 text-blue-600"><span class="text-sm text-gray-700">COD (化学需氧量)</span></label>
+                                <label class="flex items-center gap-2"><input type="checkbox" id="ammoniaCheck" checked class="w-4 h-4 text-blue-600"><span class="text-sm text-gray-700">氨氮 (NH₃-N)</span></label>
+                                <label class="flex items-center gap-2"><input type="checkbox" id="nitrateCheck" class="w-4 h-4 text-blue-600"><span class="text-sm text-gray-700">硝酸盐 (NO₃⁻)</span></label>
+                                <label class="flex items-center gap-2"><input type="checkbox" id="heavyMetalCheck" class="w-4 h-4 text-blue-600"><span class="text-sm text-gray-700">重金属 (Pb, Cd, Cr)</span></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card rounded-2xl shadow-xl p-6">
+                    <h2 class="text-lg font-bold text-gray-800 mb-4">📊 实时监测数据</h2>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center p-2 bg-blue-50 rounded">
+                            <span class="text-sm text-gray-700">监测井 W1 (填埋场旁)</span>
+                            <span class="font-bold text-red-600" id="w1-data">0 mg/L</span>
+                        </div>
+                        <div class="flex justify-between items-center p-2 bg-blue-50 rounded">
+                            <span class="text-sm text-gray-700">监测井 W2 (下游100m)</span>
+                            <span class="font-bold text-orange-600" id="w2-data">0 mg/L</span>
+                        </div>
+                        <div class="flex justify-between items-center p-2 bg-blue-50 rounded">
+                            <span class="text-sm text-gray-700">监测井 W3 (下游500m)</span>
+                            <span class="font-bold text-yellow-600" id="w3-data">0 mg/L</span>
+                        </div>
+                        <div class="flex justify-between items-center p-2 bg-green-50 rounded">
+                            <span class="text-sm text-gray-700">河流监测点 R1</span>
+                            <span class="font-bold text-green-600" id="r1-data">0 mg/L</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-6 info-card rounded-2xl shadow-xl p-6">
+            <div class="flex gap-4 mb-4 border-b">
+                <button class="policy-tab-btn pb-3 px-4 font-medium tab-active" data-policy="national">📜 国家政策</button>
+                <button class="policy-tab-btn pb-3 px-4 font-medium text-gray-500 hover:text-gray-700" data-policy="research">🔬 研究理论</button>
+                <button class="policy-tab-btn pb-3 px-4 font-medium text-gray-500 hover:text-gray-700" data-policy="standards">📏 排放标准</button>
+                <button class="policy-tab-btn pb-3 px-4 font-medium text-gray-500 hover:text-gray-700" data-policy="treatment">🏭 处理技术</button>
+            </div>
+            <div id="policyContent" class="h-72 overflow-y-auto scrollbar-thin">
+                <div id="national-policy" class="policy-content">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">国家相关政策法规</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="bg-blue-50 p-4 rounded-xl">
+                            <h4 class="font-bold text-blue-800 mb-2">《生活垃圾填埋场污染控制标准》(GB 16889-2008)</h4>
+                            <ul class="text-sm text-gray-700 space-y-1"><li>• 规定了生活垃圾填埋场选址、设计与施工要求</li><li>• 明确了填埋废物的入场条件</li><li>• 制定了渗滤液、填埋气体排放控制要求</li><li>• 规定了运行、封场及后期维护与管理要求</li></ul>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-xl">
+                            <h4 class="font-bold text-green-800 mb-2">《地下水质量标准》(GB/T 14848-2017)</h4>
+                            <ul class="text-sm text-gray-700 space-y-1"><li>• 将地下水质量划分为五类</li><li>• 规定了93项指标的限值</li><li>• Ⅲ类标准适用于集中式生活饮用水水源</li><li>• 建立了地下水质量评价方法</li></ul>
+                        </div>
+                        <div class="bg-amber-50 p-4 rounded-xl">
+                            <h4 class="font-bold text-amber-800 mb-2">《"十四五"土壤、地下水和农村生态环境保护规划》</h4>
+                            <ul class="text-sm text-gray-700 space-y-1"><li>• 到2025年，受污染耕地安全利用率达到93%左右</li><li>• 重点建设用地安全利用得到有效保障</li><li>• 地下水质量极差比例控制在15%左右</li><li>• 整治一批生活垃圾填埋场地下水污染突出问题</li></ul>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-xl">
+                            <h4 class="font-bold text-purple-800 mb-2">《水污染防治行动计划》("水十条")</h4>
+                            <ul class="text-sm text-gray-700 space-y-1"><li>• 全面控制污染物排放</li><li>• 专项整治十大重点行业</li><li>• 保障饮用水水源安全</li><li>• 严格环境执法监管</li></ul>
+                        </div>
+                    </div>
+                </div>
+                <div id="research-policy" class="policy-content hidden">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">污染扩散研究理论</h3>
+                    <div class="space-y-4">
+                        <div class="bg-gradient-to-r from-blue-50 to-cyan-50 p-5 rounded-xl">
+                            <h4 class="font-bold text-blue-800 mb-3">🌊 水动力弥散理论</h4>
+                            <p class="text-sm text-gray-700 mb-2"><strong>研究基础：</strong>1905年Slichter首次在野外观察到溶质扩散现象，1944年Taylor提出Taylor扩散理论。</p>
+                            <p class="text-sm text-gray-700"><strong>核心机制：</strong>
+                                <span class="inline-block bg-blue-100 px-2 py-1 rounded mr-2 mt-1">分子扩散</span>
+                                <span class="inline-block bg-blue-100 px-2 py-1 rounded mr-2 mt-1">机械弥散</span>
+                                <span class="inline-block bg-blue-100 px-2 py-1 rounded mt-1">扩散-弥散耦合</span>
+                            </p>
+                        </div>
+                        <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-5 rounded-xl">
+                            <h4 class="font-bold text-green-800 mb-3">🧪 反应迁移理论</h4>
+                            <p class="text-sm text-gray-700 mb-2"><strong>多过程耦合：</strong>污染物在地下水系统中发生复杂的物理、化学、生物反应。</p>
+                            <div class="grid grid-cols-3 gap-3 mt-3">
+                                <div class="text-center p-2 bg-white rounded"><div class="text-lg">⚛️</div><div class="text-xs font-medium">吸附/解吸</div></div>
+                                <div class="text-center p-2 bg-white rounded"><div class="text-lg">⚗️</div><div class="text-xs font-medium">氧化还原</div></div>
+                                <div class="text-center p-2 bg-white rounded"><div class="text-lg">🦠</div><div class="text-xs font-medium">生物降解</div></div>
+                            </div>
+                        </div>
+                        <div class="bg-gradient-to-r from-amber-50 to-orange-50 p-5 rounded-xl">
+                            <h4 class="font-bold text-amber-800 mb-3">📊 数值模拟方法</h4>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div><div class="font-semibold text-sm">有限差分法 (FDM)</div><p class="text-xs text-gray-600">MODFLOW、MT3DMS</p></div>
+                                <div><div class="font-semibold text-sm">有限元法 (FEM)</div><p class="text-xs text-gray-600">FEFLOW、HYDRUS</p></div>
+                                <div><div class="font-semibold text-sm">随机行走法 (RW)</div><p class="text-xs text-gray-600">适合非均质介质</p></div>
+                                <div><div class="font-semibold text-sm">机器学习法 (ML)</div><p class="text-xs text-gray-600">快速预测与优化</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="standards-policy" class="policy-content hidden">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">渗滤液排放标准</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead><tr class="bg-blue-600 text-white"><th class="p-3 text-left rounded-tl-lg">污染物</th><th class="p-3 text-center">单位</th><th class="p-3 text-center">现有填埋场</th><th class="p-3 text-center">新建填埋场</th><th class="p-3 text-center rounded-tr-lg">特别排放限值</th></tr></thead>
+                            <tbody class="bg-white">
+                                <tr class="border-b"><td class="p-3 font-medium">COD</td><td class="p-3 text-center">mg/L</td><td class="p-3 text-center text-orange-600">100</td><td class="p-3 text-center text-yellow-600">60</td><td class="p-3 text-center text-green-600">50</td></tr>
+                                <tr class="border-b bg-gray-50"><td class="p-3 font-medium">BOD₅</td><td class="p-3 text-center">mg/L</td><td class="p-3 text-center text-orange-600">30</td><td class="p-3 text-center text-yellow-600">20</td><td class="p-3 text-center text-green-600">10</td></tr>
+                                <tr class="border-b"><td class="p-3 font-medium">氨氮</td><td class="p-3 text-center">mg/L</td><td class="p-3 text-center text-orange-600">25</td><td class="p-3 text-center text-yellow-600">8</td><td class="p-3 text-center text-green-600">5</td></tr>
+                                <tr class="border-b bg-gray-50"><td class="p-3 font-medium">总氮</td><td class="p-3 text-center">mg/L</td><td class="p-3 text-center text-orange-600">40</td><td class="p-3 text-center text-yellow-600">20</td><td class="p-3 text-center text-green-600">15</td></tr>
+                                <tr><td class="p-3 font-medium">总汞</td><td class="p-3 text-center">μg/L</td><td class="p-3 text-center text-orange-600">50</td><td class="p-3 text-center text-yellow-600">50</td><td class="p-3 text-center text-green-600">10</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-3">数据来源：GB 16889-2008</p>
+                </div>
+                <div id="treatment-policy" class="policy-content hidden">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">渗滤液处理技术</h3>
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div class="bg-gradient-to-b from-blue-100 to-blue-50 p-4 rounded-xl">
+                            <div class="text-3xl mb-2">💧</div>
+                            <h4 class="font-bold text-blue-800 mb-2">预处理技术</h4>
+                            <ul class="text-sm text-gray-700 space-y-1"><li>• 格栅/筛网分离</li><li>• 调节池均质</li><li>• 混凝沉淀</li><li>• 气浮处理</li></ul>
+                            <div class="mt-3 p-2 bg-white rounded"><div class="text-xs text-gray-500">去除率</div><div class="font-bold text-blue-600">SS: 60-80%</div></div>
+                        </div>
+                        <div class="bg-gradient-to-b from-green-100 to-green-50 p-4 rounded-xl">
+                            <div class="text-3xl mb-2">🦠</div>
+                            <h4 class="font-bold text-green-800 mb-2">生物处理技术</h4>
+                            <ul class="text-sm text-gray-700 space-y-1"><li>• 活性污泥法</li><li>• MBR膜生物反应器</li><li>• 厌氧生物处理</li><li>• 硝化/反硝化</li></ul>
+                            <div class="mt-3 p-2 bg-white rounded"><div class="text-xs text-gray-500">去除率</div><div class="font-bold text-green-600">COD: 70-90%</div></div>
+                        </div>
+                        <div class="bg-gradient-to-b from-purple-100 to-purple-50 p-4 rounded-xl">
+                            <div class="text-3xl mb-2">🔬</div>
+                            <h4 class="font-bold text-purple-800 mb-2">深度处理技术</h4>
+                            <ul class="text-sm text-gray-700 space-y-1"><li>• 纳滤/反渗透 (NF/RO)</li><li>• 高级氧化 (AOPs)</li><li>• 活性炭吸附</li><li>• 蒸发/蒸馏</li></ul>
+                            <div class="mt-3 p-2 bg-white rounded"><div class="text-xs text-gray-500">去除率</div><div class="font-bold text-purple-600">综合: 95-99%</div></div>
+                        </div>
+                    </div>
+                    <div class="mt-4 bg-gray-800 text-white p-4 rounded-xl">
+                        <h4 class="font-bold mb-2">🏆 典型组合工艺</h4>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="bg-blue-600 px-3 py-1 rounded text-sm">调节池</span><span class="text-gray-400">→</span>
+                            <span class="bg-green-600 px-3 py-1 rounded text-sm">MBR</span><span class="text-gray-400">→</span>
+                            <span class="bg-purple-600 px-3 py-1 rounded text-sm">NF</span><span class="text-gray-400">→</span>
+                            <span class="bg-red-600 px-3 py-1 rounded text-sm">RO</span><span class="text-gray-400">→</span>
+                            <span class="bg-amber-600 px-3 py-1 rounded text-sm">达标排放</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="mt-6 text-center text-gray-500 text-sm">
+            <p>垃圾填埋场渗滤液污染扩散模拟系统 | 基于对流-弥散方程与数值模拟技术</p>
+        </footer>
+    </div>
+
+<script>
+(function() {
+    let currentView = 'top';
+    let isPlaying = false;
+    let simulationDay = 0;
+    let animationId = null;
+
+    let params = { leakRate: 50, initialConc: 1000, permeability: 10, decayStrength: 50, simSpeed: 1 };
+
+    const SCALE = 4;
+    let TOP_W, TOP_H, CROSS_W, CROSS_H;
+    let GRID_W, GRID_H;
+    let DEPTH_LAYERS = 5;
+    let groundwaterGrid = [];
+    let soilGrid = [];
+    let depthGrid = [];
+    let riverPollution = [];
+
+    const topCanvas = document.getElementById('topCanvas');
+    const crossCanvas = document.getElementById('crossCanvas');
+    const topCtx = topCanvas.getContext('2d');
+    const crossCtx = crossCanvas.getContext('2d');
+
+    function setupCanvases() {
+        const topWrap = document.getElementById('topViewWrap');
+        const crossWrap = document.getElementById('crossViewWrap');
+        const dpr = window.devicePixelRatio || 1;
+
+        const tRect = topWrap.getBoundingClientRect();
+        if (tRect.width > 10 && tRect.height > 10) {
+            topCanvas.width = tRect.width * dpr;
+            topCanvas.height = tRect.height * dpr;
+            topCanvas.style.width = tRect.width + 'px';
+            topCanvas.style.height = tRect.height + 'px';
+            topCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            TOP_W = tRect.width;
+            TOP_H = tRect.height;
+        }
+
+        const cRect = crossWrap.getBoundingClientRect();
+        if (cRect.width > 10 && cRect.height > 10) {
+            crossCanvas.width = cRect.width * dpr;
+            crossCanvas.height = cRect.height * dpr;
+            crossCanvas.style.width = cRect.width + 'px';
+            crossCanvas.style.height = cRect.height + 'px';
+            crossCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            CROSS_W = cRect.width;
+            CROSS_H = cRect.height;
+        }
+
+        if (!GRID_W || !GRID_H) {
+            GRID_W = Math.floor(TOP_W / SCALE);
+            GRID_H = Math.floor(TOP_H / SCALE);
+        }
+    }
+
+    function initGrids() {
+        groundwaterGrid = [];
+        soilGrid = [];
+        depthGrid = [];
+        riverPollution = new Array(GRID_W).fill(0);
+
+        for (let i = 0; i < GRID_W; i++) {
+            groundwaterGrid[i] = new Float32Array(GRID_H);
+            soilGrid[i] = new Float32Array(GRID_H);
+            depthGrid[i] = [];
+            for (let d = 0; d < DEPTH_LAYERS; d++) {
+                depthGrid[i][d] = new Float32Array(GRID_H);
+            }
+        }
+    }
+
+    function concToRGB(ratio) {
+        ratio = Math.min(Math.max(ratio, 0), 1);
+        let r, g, b;
+        if (ratio < 0.15) {
+            const t = ratio / 0.15;
+            r = 16 + t * 116; g = 185 + t * 19; b = 129 - t * 107;
+        } else if (ratio < 0.35) {
+            const t = (ratio - 0.15) / 0.2;
+            r = 132 + t * 102; g = 204 - t * 25; b = 22 - t * 14;
+        } else if (ratio < 0.55) {
+            const t = (ratio - 0.35) / 0.2;
+            r = 234 + t * 15; g = 179 - t * 64; b = 8 + t * 14;
+        } else if (ratio < 0.75) {
+            const t = (ratio - 0.55) / 0.2;
+            r = 249 - t * 10; g = 115 - t * 47; b = 22 + t * 46;
+        } else {
+            const t = (ratio - 0.75) / 0.25;
+            r = 239 - t * 115; g = 68 - t * 10; b = 68 + t * 169;
+        }
+        return [Math.floor(r), Math.floor(g), Math.floor(b)];
+    }
+
+    function drawTopView() {
+        const w = TOP_W, h = TOP_H;
+        const ctx = topCtx;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = '#2d4a2e';
+        ctx.fillRect(0, 0, w, h);
+
+        const cellW = w / GRID_W;
+        const cellH = h / GRID_H;
+
+        for (let x = 0; x < GRID_W; x++) {
+            for (let y = 0; y < GRID_H; y++) {
+                const gw = groundwaterGrid[x][y];
+                const sl = soilGrid[x][y];
+                const conc = Math.max(gw, sl * 0.6);
+                if (conc > 0.5) {
+                    const ratio = conc / params.initialConc;
+                    const [r, g, b] = concToRGB(ratio);
+                    const alpha = Math.min(0.2 + ratio * 0.8, 0.95);
+                    ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
+                    ctx.fillRect(x * cellW, y * cellH, cellW + 0.5, cellH + 0.5);
+                }
+            }
+        }
+
+        const riverY = h * 0.78;
+        ctx.save();
+        ctx.globalAlpha = 0.5;
+        ctx.fillStyle = '#1e3a5f';
+        ctx.beginPath();
+        ctx.moveTo(0, riverY - 25);
+        for (let x = 0; x <= w; x += 15) {
+            ctx.lineTo(x, riverY - 25 + Math.sin(x / 60 + simulationDay * 0.04) * 6);
+        }
+        ctx.lineTo(w, riverY + 25);
+        for (let x = w; x >= 0; x -= 15) {
+            ctx.lineTo(x, riverY + 25 + Math.sin(x / 60 + simulationDay * 0.04 + 1) * 6);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        for (let x = 0; x < GRID_W; x++) {
+            if (riverPollution[x] > 0.5) {
+                const ratio = Math.min(riverPollution[x] / 80, 1);
+                const [r, g, b] = concToRGB(ratio);
+                const ry1 = riverY - 20 + Math.sin(x * cellW / 60 + simulationDay * 0.04) * 4;
+                const ry2 = riverY + 20 + Math.sin(x * cellW / 60 + simulationDay * 0.04 + 1) * 4;
+                ctx.fillStyle = `rgba(${r},${g},${b},${Math.min(ratio * 0.8, 0.7)})`;
+                ctx.fillRect(x * cellW, ry1, cellW + 0.5, ry2 - ry1);
+            }
+        }
+
+        ctx.fillStyle = 'rgba(70,150,255,0.6)';
+        ctx.beginPath();
+        ctx.moveTo(0, riverY - 12);
+        for (let x = 0; x <= w; x += 15) {
+            ctx.lineTo(x, riverY - 12 + Math.sin(x / 60 + simulationDay * 0.06) * 3);
+        }
+        ctx.lineTo(w, riverY + 12);
+        for (let x = w; x >= 0; x -= 15) {
+            ctx.lineTo(x, riverY + 12 + Math.sin(x / 60 + simulationDay * 0.06 + 1) * 3);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 11px Arial';
+        ctx.textAlign = 'center';
+        const riverLabelX = w * 0.85;
+        ctx.fillText('河流 →', riverLabelX, riverY + 4);
+
+        const lx = w * 0.2, ly = h * 0.28;
+        ctx.fillStyle = '#8b7355';
+        ctx.beginPath();
+        ctx.ellipse(lx, ly + 18, 55, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#5a4a3a';
+        ctx.beginPath();
+        ctx.moveTo(lx - 48, ly + 16);
+        ctx.lineTo(lx - 22, ly - 18);
+        ctx.lineTo(lx + 22, ly - 22);
+        ctx.lineTo(lx + 48, ly + 16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#3a5a2a';
+        ctx.beginPath();
+        ctx.moveTo(lx - 44, ly + 10);
+        ctx.lineTo(lx - 18, ly - 28);
+        ctx.quadraticCurveTo(lx, ly - 40, lx + 18, ly - 26);
+        ctx.lineTo(lx + 44, ly + 10);
+        ctx.closePath();
+        ctx.fill();
+
+        if (isPlaying && simulationDay > 0) {
+            const ps = 2 + Math.sin(simulationDay * 0.12) * 2;
+            ctx.fillStyle = `rgba(255,80,80,${0.25 + Math.sin(simulationDay * 0.12) * 0.15})`;
+            ctx.beginPath();
+            ctx.arc(lx, ly, 35 + ps, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 12px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('垃圾填埋场', lx, ly - 2);
+
+        const wells = [
+            { x: lx + 35, y: ly + 30, name: 'W1' },
+            { x: lx + 100, y: ly + 50, name: 'W2' },
+            { x: lx + 220, y: ly + 80, name: 'W3' }
+        ];
+        wells.forEach(well => {
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(well.x, well.y, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#1f2937';
+            ctx.beginPath();
+            ctx.arc(well.x, well.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 10px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(well.name, well.x, well.y - 10);
+        });
+
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.arc(w * 0.55, riverY - 8, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 10px Arial';
+        ctx.fillText('R1', w * 0.55, riverY - 16);
+
+        ctx.strokeStyle = 'rgba(255,255,0,0.6)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.5);
+        ctx.lineTo(w, h * 0.5);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(255,255,0,0.8)';
+        ctx.font = 'bold 11px Arial';
+        ctx.textAlign = 'right';
+        ctx.fillText('A-A 剖面线', w - 10, h * 0.5 - 6);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        ctx.font = '10px Arial';
+        ctx.textAlign = 'left';
+        ctx.fillText('N ↑', 10, 20);
+    }
+
+    function drawCrossSection() {
+        const w = CROSS_W, h = CROSS_H;
+        const ctx = crossCtx;
+        ctx.clearRect(0, 0, w, h);
+
+        const surfaceY = h * 0.12;
+        const soilEndY = h * 0.28;
+        const vadoseEndY = h * 0.38;
+        const aquiferEndY = h * 0.72;
+        const bedrockY = h * 0.85;
+        const riverSurfaceY = h * 0.08;
+
+        const layers = [
+            { y1: 0, y2: surfaceY, color: '#5a8a3a', label: '地表覆土层', textColor: '#fff' },
+            { y1: surfaceY, y2: soilEndY, color: '#8b7355', label: '表土层 (0~2m)', textColor: '#fff' },
+            { y1: soilEndY, y2: vadoseEndY, color: '#a0896a', label: '包气带 (2~5m)', textColor: '#fff' },
+            { y1: vadoseEndY, y2: aquiferEndY, color: '#3a6a9a', label: '含水层 / 地下水 (5~25m)', textColor: '#fff' },
+            { y1: aquiferEndY, y2: bedrockY, color: '#5a5a5a', label: '弱透水层 (25~35m)', textColor: '#ccc' },
+            { y1: bedrockY, y2: h, color: '#3a3a3a', label: '基岩层 (>35m)', textColor: '#999' }
+        ];
+
+        layers.forEach(layer => {
+            ctx.fillStyle = layer.color;
+            ctx.fillRect(0, layer.y1, w, layer.y2 - layer.y1);
+            ctx.fillStyle = layer.textColor;
+            ctx.font = '11px Arial';
+            ctx.textAlign = 'left';
+            ctx.fillText(layer.label, 8, layer.y1 + 16);
+        });
+
+        layers.forEach(layer => {
+            if (layer.y1 > 0) {
+                ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(0, layer.y1);
+                ctx.lineTo(w, layer.y1);
+                ctx.stroke();
+            }
+        });
+
+        const midRow = Math.floor(GRID_H / 2);
+        const maxConc = params.initialConc;
+
+        for (let d = 0; d < DEPTH_LAYERS; d++) {
+            for (let x = 0; x < GRID_W; x++) {
+                const conc = depthGrid[x][d][midRow];
+                if (conc > 0.5) {
+                    const ratio = conc / maxConc;
+                    const [r, g, b] = concToRGB(ratio);
+                    const alpha = Math.min(0.25 + ratio * 0.75, 0.9);
+                    const x1 = (x / GRID_W) * w;
+                    const x2 = ((x + 1) / GRID_W) * w;
+                    let y1, y2;
+                    if (d === 0) { y1 = surfaceY; y2 = soilEndY; }
+                    else if (d === 1) { y1 = soilEndY; y2 = vadoseEndY; }
+                    else if (d === 2) { y1 = vadoseEndY; y2 = vadoseEndY + (aquiferEndY - vadoseEndY) * 0.4; }
+                    else if (d === 3) { y1 = vadoseEndY + (aquiferEndY - vadoseEndY) * 0.4; y2 = aquiferEndY; }
+                    else { y1 = aquiferEndY; y2 = bedrockY; }
+
+                    ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
+                    ctx.fillRect(x1, y1, x2 - x1, y2 - y1);
+                }
+            }
+        }
+
+        const waterTableY = vadoseEndY + 8;
+        ctx.strokeStyle = 'rgba(100,180,255,0.7)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, waterTableY);
+        for (let x = 0; x <= w; x += 10) {
+            ctx.lineTo(x, waterTableY + Math.sin(x / 40) * 3);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#88ccff';
+        ctx.font = '10px Arial';
+        ctx.textAlign = 'right';
+        ctx.fillText('地下水位线', w - 8, waterTableY - 6);
+
+        const flowArrowY = (vadoseEndY + aquiferEndY) / 2;
+        ctx.strokeStyle = 'rgba(100,200,255,0.4)';
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < 5; i++) {
+            const ax = w * 0.15 + i * w * 0.18;
+            ctx.beginPath();
+            ctx.moveTo(ax, flowArrowY);
+            ctx.lineTo(ax + 30, flowArrowY + 3);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(ax + 30, flowArrowY + 3);
+            ctx.lineTo(ax + 24, flowArrowY - 2);
+            ctx.lineTo(ax + 24, flowArrowY + 8);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(100,200,255,0.4)';
+            ctx.fill();
+        }
+
+        const lfx = w * 0.2;
+        ctx.fillStyle = '#5a4a3a';
+        ctx.fillRect(lfx - 25, 0, 50, surfaceY);
+        ctx.fillStyle = '#3a5a2a';
+        ctx.beginPath();
+        ctx.moveTo(lfx - 30, 0);
+        ctx.lineTo(lfx - 10, -15);
+        ctx.quadraticCurveTo(lfx, -20, lfx + 10, -15);
+        ctx.lineTo(lfx + 30, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 10px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('填埋场', lfx, surfaceY + 14);
+
+        if (isPlaying && simulationDay > 0) {
+            const leakAlpha = 0.4 + Math.sin(simulationDay * 0.1) * 0.2;
+            const grad = ctx.createLinearGradient(lfx, surfaceY, lfx, vadoseEndY + 20);
+            grad.addColorStop(0, `rgba(180,40,40,${leakAlpha})`);
+            grad.addColorStop(0.5, `rgba(200,60,60,${leakAlpha * 0.6})`);
+            grad.addColorStop(1, `rgba(220,80,80,${leakAlpha * 0.2})`);
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(lfx - 8, surfaceY);
+            ctx.lineTo(lfx - 20, vadoseEndY + 20);
+            ctx.lineTo(lfx + 20, vadoseEndY + 20);
+            ctx.lineTo(lfx + 8, surfaceY);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = `rgba(255,100,100,${0.6 + Math.sin(simulationDay * 0.15) * 0.2})`;
+            ctx.font = 'bold 9px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('渗漏 ↓', lfx, soilEndY + 14);
+        }
+
+        const rx = w * 0.78;
+        ctx.fillStyle = 'rgba(70,150,255,0.6)';
+        ctx.beginPath();
+        ctx.moveTo(rx - 30, riverSurfaceY);
+        ctx.lineTo(rx - 35, h * 0.5);
+        ctx.lineTo(rx + 35, h * 0.5);
+        ctx.lineTo(rx + 30, riverSurfaceY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#1e3a5f';
+        ctx.beginPath();
+        ctx.moveTo(rx - 30, 0);
+        ctx.lineTo(rx + 30, 0);
+        ctx.lineTo(rx + 30, riverSurfaceY);
+        ctx.lineTo(rx - 30, riverSurfaceY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#88ccff';
+        ctx.font = '10px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('河流', rx, riverSurfaceY + 14);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.4)';
+        ctx.font = '9px Arial';
+        ctx.textAlign = 'right';
+        const depthMarks = [
+            { y: surfaceY, d: '0m' },
+            { y: soilEndY, d: '2m' },
+            { y: vadoseEndY, d: '5m' },
+            { y: (vadoseEndY + aquiferEndY) / 2, d: '15m' },
+            { y: aquiferEndY, d: '25m' },
+            { y: bedrockY, d: '35m' }
+        ];
+        depthMarks.forEach(m => {
+            ctx.fillText(m.d, w - 4, m.y + 12);
+        });
+
+        const wellPositions = [
+            { x: w * 0.25, label: 'W1' },
+            { x: w * 0.4, label: 'W2' },
+            { x: w * 0.6, label: 'W3' }
+        ];
+        wellPositions.forEach(wp => {
+            ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(wp.x, surfaceY - 5);
+            ctx.lineTo(wp.x, aquiferEndY + 10);
+            ctx.stroke();
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(wp.x, surfaceY - 5, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#333';
+            ctx.beginPath();
+            ctx.arc(wp.x, surfaceY - 5, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 9px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(wp.label, wp.x, surfaceY - 14);
+
+            ctx.strokeStyle = 'rgba(100,180,255,0.3)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(wp.x, vadoseEndY + 5);
+            ctx.lineTo(wp.x, aquiferEndY - 5);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        });
+    }
+
+    function updateSimulation() {
+        const leakX = Math.floor(GRID_W * 0.2 / SCALE * SCALE);
+        const lx = Math.floor(GRID_W * 0.2);
+        const ly = Math.floor(GRID_H * 0.35);
+        const inflow = (params.leakRate / 1000) * params.initialConc * params.simSpeed * 0.15;
+
+        if (lx < GRID_W && ly < GRID_H) {
+            groundwaterGrid[lx][ly] = Math.min(groundwaterGrid[lx][ly] + inflow, params.initialConc * 2);
+            soilGrid[lx][ly] = Math.min(soilGrid[lx][ly] + inflow * 0.4, params.initialConc);
+            depthGrid[lx][0][ly] = Math.min(depthGrid[lx][0][ly] + inflow * 0.5, params.initialConc);
+            depthGrid[lx][1][ly] = Math.min(depthGrid[lx][1][ly] + inflow * 0.3, params.initialConc * 0.8);
+            depthGrid[lx][2][ly] = Math.min(depthGrid[lx][2][ly] + inflow * 0.15, params.initialConc * 0.5);
+        }
+
+        const decayFactor = 1 - (params.decayStrength / 100) * 0.004 * params.simSpeed;
+        const flowSpeed = params.permeability / 50 * params.simSpeed;
+
+        const newGW = groundwaterGrid.map(arr => new Float32Array(arr));
+        const newSoil = soilGrid.map(arr => new Float32Array(arr));
+        const newDepth = depthGrid.map(col => col.map(arr => new Float32Array(arr)));
+
+        for (let x = 1; x < GRID_W - 1; x++) {
+            for (let y = 1; y < GRID_H - 1; y++) {
+                if (groundwaterGrid[x][y] > 0.3) {
+                    const conc = groundwaterGrid[x][y];
+                    const disp = conc * 0.12 * params.simSpeed;
+                    const fx = disp * 0.35 + conc * flowSpeed * 0.025;
+                    const fy = disp * 0.2 + conc * flowSpeed * 0.012;
+                    const bx = disp * 0.08;
+                    const by = disp * 0.12;
+
+                    newGW[x + 1][y] += fx;
+                    newGW[x - 1][y] += bx;
+                    newGW[x][y + 1] += fy;
+                    newGW[x][y - 1] += by;
+                    newGW[x][y] -= (fx + bx + fy + by);
+                    newGW[x][y] *= decayFactor;
+
+                    if (y * SCALE > TOP_H * 0.65) {
+                        const rx = Math.min(x, GRID_W - 1);
+                        riverPollution[rx] = Math.min(riverPollution[rx] + conc * 0.015 * params.simSpeed, 100);
+                        newGW[x][y] *= 0.96;
+                    }
+
+                    if (Math.random() < 0.02 * params.simSpeed) {
+                        newSoil[x][y] = Math.min(newSoil[x][y] + conc * 0.04, params.initialConc * 0.4);
+                    }
+                }
+
+                if (soilGrid[x][y] > 0.3) {
+                    newSoil[x][y] *= decayFactor * 0.997;
+                    if (x < GRID_W - 1) newSoil[x + 1][y] += soilGrid[x][y] * 0.008 * params.simSpeed;
+                    if (y < GRID_H - 1) newSoil[x][y + 1] += soilGrid[x][y] * 0.01 * params.simSpeed;
+                }
+            }
+        }
+
+        for (let d = 0; d < DEPTH_LAYERS; d++) {
+            for (let x = 1; x < GRID_W - 1; x++) {
+                for (let y = 1; y < GRID_H - 1; y++) {
+                    if (depthGrid[x][d][y] > 0.3) {
+                        const conc = depthGrid[x][d][y];
+                        const rate = (0.1 + d * 0.03) * params.simSpeed;
+                        const fx = conc * rate * 0.2 * (1 + flowSpeed);
+                        newDepth[x + 1][d][y] += fx;
+                        newDepth[x][d][y] -= fx;
+                        newDepth[x][d][y] *= decayFactor * (1 - d * 0.002);
+
+                        if (d < DEPTH_LAYERS - 1) {
+                            const down = conc * 0.02 * params.simSpeed;
+                            newDepth[x][d + 1][y] += down;
+                            newDepth[x][d][y] -= down;
+                        }
+                    }
+                }
+            }
+        }
+
+        const newRiver = new Float32Array(riverPollution);
+        for (let x = 0; x < GRID_W; x++) {
+            if (riverPollution[x] > 0.3) {
+                newRiver[x] *= decayFactor * 0.985;
+                if (x < GRID_W - 1) {
+                    const flow = riverPollution[x] * 0.12 * params.simSpeed;
+                    newRiver[x + 1] += flow;
+                    newRiver[x] -= flow;
+                }
+            }
+        }
+
+        groundwaterGrid = newGW;
+        soilGrid = newSoil;
+        depthGrid = newDepth;
+        riverPollution = newRiver;
+
+        simulationDay += 0.5 * params.simSpeed;
+        updateStats();
+    }
+
+    function updateStats() {
+        document.getElementById('dayCounter').textContent = Math.floor(simulationDay);
+        let pollutedCells = 0;
+        for (let x = 0; x < GRID_W; x++) {
+            for (let y = 0; y < GRID_H; y++) {
+                if (groundwaterGrid[x][y] > 5) pollutedCells++;
+            }
+        }
+        document.getElementById('pollutionArea').textContent = Math.floor(pollutedCells * SCALE * SCALE * 0.5);
+
+        let riverConc = 0;
+        for (let x = 0; x < GRID_W; x++) riverConc += riverPollution[x];
+        document.getElementById('riverPollution').textContent = Math.min(Math.floor(riverConc / GRID_W), 100) + '%';
+
+        const decayPct = Math.floor((1 - Math.exp(-params.decayStrength / 100 * simulationDay / 100)) * 100);
+        document.getElementById('decayRate').textContent = Math.min(decayPct, 100) + '%';
+
+        const midRow = Math.floor(GRID_H / 2);
+        const w1x = Math.floor(GRID_W * 0.25);
+        const w2x = Math.floor(GRID_W * 0.4);
+        const w3x = Math.floor(GRID_W * 0.6);
+        document.getElementById('w1-data').textContent = Math.floor(depthGrid[w1x]?.[2]?.[midRow] || 0) + ' mg/L';
+        document.getElementById('w2-data').textContent = Math.floor(depthGrid[w2x]?.[2]?.[midRow] || 0) + ' mg/L';
+        document.getElementById('w3-data').textContent = Math.floor(depthGrid[w3x]?.[2]?.[midRow] || 0) + ' mg/L';
+
+        const rx = Math.floor(GRID_W * 0.55);
+        document.getElementById('r1-data').textContent = Math.floor(riverPollution[rx] || 0) + ' mg/L';
+    }
+
+    function render() {
+        drawTopView();
+        if (currentView === 'cross' || currentView === 'both') {
+            drawCrossSection();
+        }
+        if (isPlaying) {
+            updateSimulation();
+        }
+        animationId = requestAnimationFrame(render);
+    }
+
+    function setView(view) {
+        currentView = view;
+        const topWrap = document.getElementById('topViewWrap');
+        const crossWrap = document.getElementById('crossViewWrap');
+        document.querySelectorAll('#viewTopBtn,#viewCrossBtn,#viewBothBtn').forEach(b => b.classList.remove('view-active'));
+
+        if (view === 'top') {
+            topWrap.classList.remove('hidden');
+            crossWrap.classList.add('hidden');
+            document.getElementById('viewTopBtn').classList.add('view-active');
+        } else if (view === 'cross') {
+            topWrap.classList.add('hidden');
+            crossWrap.classList.remove('hidden');
+            document.getElementById('viewCrossBtn').classList.add('view-active');
+        } else {
+            topWrap.classList.remove('hidden');
+            crossWrap.classList.remove('hidden');
+            document.getElementById('viewBothBtn').classList.add('view-active');
+        }
+
+        setTimeout(() => {
+            setupCanvases();
+        }, 150);
+    }
+
+    document.getElementById('playBtn').addEventListener('click', () => { isPlaying = true; });
+    document.getElementById('pauseBtn').addEventListener('click', () => { isPlaying = false; });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+        isPlaying = false;
+        simulationDay = 0;
+        initGrids();
+        updateStats();
+    });
+
+    document.getElementById('viewTopBtn').addEventListener('click', () => setView('top'));
+    document.getElementById('viewCrossBtn').addEventListener('click', () => setView('cross'));
+    document.getElementById('viewBothBtn').addEventListener('click', () => setView('both'));
+
+    document.getElementById('leakRate').addEventListener('input', e => {
+        params.leakRate = parseInt(e.target.value);
+        document.getElementById('leakRateValue').textContent = params.leakRate;
+    });
+    document.getElementById('initialConc').addEventListener('input', e => {
+        params.initialConc = parseInt(e.target.value);
+        document.getElementById('initialConcValue').textContent = params.initialConc;
+    });
+    document.getElementById('permeability').addEventListener('input', e => {
+        params.permeability = parseInt(e.target.value);
+        document.getElementById('permValue').textContent = (params.permeability / 10).toFixed(1);
+    });
+    document.getElementById('decayStrength').addEventListener('input', e => {
+        params.decayStrength = parseInt(e.target.value);
+        document.getElementById('decayValue').textContent = params.decayStrength;
+    });
+    document.getElementById('simSpeed').addEventListener('input', e => {
+        params.simSpeed = parseInt(e.target.value);
+        document.getElementById('speedValue').textContent = params.simSpeed + 'x';
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('tab-active'); b.classList.add('text-gray-500'); });
+            btn.classList.add('tab-active');
+            btn.classList.remove('text-gray-500');
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.getElementById(btn.dataset.tab + '-tab').classList.remove('hidden');
+        });
+    });
+
+    document.querySelectorAll('.policy-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.policy-tab-btn').forEach(b => { b.classList.remove('tab-active'); b.classList.add('text-gray-500'); });
+            btn.classList.add('tab-active');
+            btn.classList.remove('text-gray-500');
+            document.querySelectorAll('.policy-content').forEach(c => c.classList.add('hidden'));
+            document.getElementById(btn.dataset.policy + '-policy').classList.remove('hidden');
+        });
+    });
+
+    setupCanvases();
+    initGrids();
+    render();
+})();
+</script>
+</body>
+</html>

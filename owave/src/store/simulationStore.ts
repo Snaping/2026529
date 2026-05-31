@@ -34,15 +34,15 @@ interface SimulationState {
   triggerEarthquake: () => void;
 }
 
-const GRID_SIZE = 100;
+const GRID_SIZE = 128;
 
 const defaultParams: SimulationParams = {
   gravity: 9.81,
-  damping: 0.01,
-  waterDepth: 4,
+  damping: 0.02,
+  waterDepth: 10,
   gridSize: GRID_SIZE,
   cellSize: 1,
-  timeScale: 3,
+  timeScale: 1.5,
 };
 
 const defaultEarthquakeParams: EarthquakeParams = {
